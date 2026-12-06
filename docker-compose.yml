@@ -1,0 +1,51 @@
+# Sobe o projeto inteiro com:  docker compose up --build
+#   Front-end:  http://localhost:4200
+#   API:        http://localhost:8080/api
+#   MySQL:      localhost:3307 (usuário root, senha root), para abrir no Workbench/DBeaver
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: vagas-mysql
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: vagas_temporada
+      TZ: America/Sao_Paulo
+    ports:
+      - "3307:3306"   # 3307 no seu computador, para não brigar com um MySQL já instalado
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  api:
+    build: ./api
+    container_name: vagas-api
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/vagas_temporada?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
+      DB_USER: root
+      DB_PASSWORD: root
+      JWT_SECRET: vagas-da-temporada-campos-do-jordao-chave-secreta-docker
+      API_CORS_ORIGEM: http://localhost:4200
+      TZ: America/Sao_Paulo
+    ports:
+      - "8080:8080"
+    restart: on-failure
+
+  web:
+    build: ./web
+    container_name: vagas-web
+    depends_on:
+      - api
+    ports:
+      - "4200:80"
+
+volumes:
+  mysql-data:

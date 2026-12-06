@@ -1,0 +1,47 @@
+<nav class="navbar navbar-expand-md barra" aria-label="Navegação principal">
+  <div class="container-xl">
+    <a class="navbar-brand marca" [routerLink]="auth.logado() ? '/inicio' : '/login'" (click)="fecharMenu()">
+      <svg class="marca-icone" viewBox="0 0 32 32" aria-hidden="true">
+        <path d="M16 7v19" />
+        <path d="M7 13c3-2.5 6-3 9-3s6 .5 9 3M9.5 18c2.3-1.8 4.3-2.3 6.5-2.3s4.2.5 6.5 2.3" />
+      </svg>
+      Vagas da Temporada
+    </a>
+
+    <button class="navbar-toggler" type="button" (click)="alternarMenu()"
+            [attr.aria-expanded]="menuAberto()" aria-controls="menu-principal" aria-label="Abrir menu">
+      <i class="bi" [class.bi-list]="!menuAberto()" [class.bi-x-lg]="menuAberto()"></i>
+    </button>
+
+    <div class="collapse navbar-collapse" id="menu-principal" [class.show]="menuAberto()">
+      @if (auth.logado()) {
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/inicio" routerLinkActive="ativo" (click)="fecharMenu()">Início</a>
+          </li>
+        </ul>
+        <div class="d-md-flex align-items-center gap-3 pb-3 pb-md-0">
+          <span class="usuario">
+            <i class="bi bi-person-circle" aria-hidden="true"></i>
+            {{ auth.usuario()?.nome }}
+            @if (auth.ehAdmin()) {
+              <span class="selo-admin">admin</span>
+            }
+          </span>
+          <button type="button" class="btn btn-sm btn-outline-light sair" (click)="sair()">
+            <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Sair
+          </button>
+        </div>
+      } @else {
+        <div class="ms-auto d-md-flex align-items-center gap-2 pb-3 pb-md-0">
+          <a class="nav-link d-inline-block" routerLink="/login" routerLinkActive="ativo" (click)="fecharMenu()">Entrar</a>
+          <a class="btn btn-sm btn-light criar" routerLink="/cadastro" (click)="fecharMenu()">Criar conta</a>
+        </div>
+      }
+    </div>
+  </div>
+</nav>
+
+<main>
+  <router-outlet />
+</main>

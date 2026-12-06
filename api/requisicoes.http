@@ -1,0 +1,53 @@
+### Requisições para testar a API (VS Code: extensão REST Client; IntelliJ: abre direto)
+
+@api = http://localhost:8080/api
+
+### 1. Cadastrar usuário (201 Created)
+POST {{api}}/auth/cadastro
+Content-Type: application/json
+
+{
+  "nome": "Matheus Di Giacomo",
+  "email": "matheus@vagas.com",
+  "senha": "123456"
+}
+
+### 2. Cadastro inválido (400 com mensagens por campo)
+POST {{api}}/auth/cadastro
+Content-Type: application/json
+
+{
+  "nome": "Jo",
+  "email": "nao-e-email",
+  "senha": "123"
+}
+
+### 3. Login (200 com o token)
+# @name login
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@vagas.com",
+  "senha": "admin123"
+}
+
+### 4. Login com senha errada (401)
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@vagas.com",
+  "senha": "errada"
+}
+
+### 5. Quem sou eu (precisa do token)
+GET {{api}}/usuarios/me
+Authorization: Bearer {{login.response.body.token}}
+
+### 6. Sem token (401)
+GET {{api}}/usuarios/me
+
+### 7. Listar usuários: só ADMIN (com pousada@vagas.com dá 403)
+GET {{api}}/usuarios
+Authorization: Bearer {{login.response.body.token}}

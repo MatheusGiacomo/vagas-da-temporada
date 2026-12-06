@@ -1,0 +1,74 @@
+<div class="tela-auth">
+  <app-painel-temporada />
+
+  <section class="tela-auth-form">
+    <form class="form-auth" [formGroup]="form" (ngSubmit)="entrar()" novalidate>
+      <h2>Entrar</h2>
+      <p class="intro">Use o e-mail e a senha da sua conta.</p>
+
+      @if (cadastro() === 'ok') {
+        <div class="alerta alerta-ok" role="status">
+          <i class="bi bi-check-circle" aria-hidden="true"></i>
+          <span>Conta criada. Agora é só entrar com a sua senha.</span>
+        </div>
+      }
+      @if (motivo() === 'expirou') {
+        <div class="alerta alerta-info" role="status">
+          <i class="bi bi-clock-history" aria-hidden="true"></i>
+          <span>Sua sessão terminou. Entre de novo para continuar.</span>
+        </div>
+      }
+      @if (erro(); as mensagem) {
+        <div class="alerta alerta-erro" role="alert">
+          <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+          <span>{{ mensagem }}</span>
+        </div>
+      }
+
+      <div class="mb-3">
+        <label for="email" class="form-label">E-mail</label>
+        <input id="email" type="email" class="form-control" formControlName="email"
+               autocomplete="email" placeholder="voce@exemplo.com"
+               [class.is-invalid]="invalido('email')">
+        @if (invalido('email')) {
+          <div class="invalid-feedback d-block">
+            @if (form.controls.email.hasError('required')) { Informe o e-mail. }
+            @else if (form.controls.email.hasError('email')) { Informe um e-mail válido. }
+            @else if (form.controls.email.hasError('api')) { {{ form.controls.email.getError('api') }} }
+          </div>
+        }
+      </div>
+
+      <div class="mb-4">
+        <label for="senha" class="form-label">Senha</label>
+        <div class="campo-senha">
+          <input id="senha" [type]="mostrarSenha() ? 'text' : 'password'" class="form-control"
+                 formControlName="senha" autocomplete="current-password"
+                 [class.is-invalid]="invalido('senha')">
+          <button type="button" class="ver-senha" (click)="mostrarSenha.set(!mostrarSenha())"
+                  [attr.aria-label]="mostrarSenha() ? 'Esconder senha' : 'Mostrar senha'">
+            <i class="bi" [class.bi-eye]="!mostrarSenha()" [class.bi-eye-slash]="mostrarSenha()"></i>
+          </button>
+        </div>
+        @if (invalido('senha')) {
+          <div class="invalid-feedback d-block">
+            @if (form.controls.senha.hasError('required')) { Informe a senha. }
+            @else if (form.controls.senha.hasError('api')) { {{ form.controls.senha.getError('api') }} }
+          </div>
+        }
+      </div>
+
+      <button type="submit" class="btn btn-primary w-100" [disabled]="enviando()">
+        @if (enviando()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Entrando…
+        } @else {
+          Entrar
+        }
+      </button>
+
+      <p class="rodape mb-0">
+        Ainda não tem conta? <a routerLink="/cadastro">Criar conta</a>
+      </p>
+    </form>
+  </section>
+</div>

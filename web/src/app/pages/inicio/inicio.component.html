@@ -1,0 +1,78 @@
+<div class="container-xl inicio">
+  <header class="cabecalho">
+    <h1>Olá, {{ primeiroNome(auth.usuario()?.nome) }}.</h1>
+    <p>Este é o seu painel no Vagas da Temporada.</p>
+  </header>
+
+  <div class="grade">
+    <section class="vagas" aria-labelledby="titulo-vagas">
+      <div class="vagas-topo">
+        <h2 id="titulo-vagas">Vagas</h2>
+        <button type="button" class="btn btn-primary" disabled title="Disponível em breve">
+          <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Publicar vaga
+        </button>
+      </div>
+
+      <div class="vazio">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <path d="M32 58V20" />
+          <path d="M32 34c-6-2-12-6-17-13M32 34c6-2 12-6 17-13M32 26c-4-2-8-5-11-10M32 26c4-2 8-5 11-10" />
+        </svg>
+        <p class="vazio-titulo">Ainda não há vagas por aqui.</p>
+        <p class="vazio-texto">
+          Em breve você vai pesquisar vagas por cargo e segmento e publicar as vagas da sua empresa nesta tela.
+        </p>
+      </div>
+    </section>
+
+    <aside class="sessao" aria-labelledby="titulo-sessao">
+      <h2 id="titulo-sessao">Sua sessão</h2>
+      <dl>
+        <dt>Nome</dt>
+        <dd>{{ auth.usuario()?.nome }}</dd>
+        <dt>E-mail</dt>
+        <dd>{{ auth.usuario()?.email }}</dd>
+        <dt>Perfil</dt>
+        <dd>{{ auth.ehAdmin() ? 'Administrador' : 'Usuário' }}</dd>
+      </dl>
+    </aside>
+  </div>
+
+  @if (auth.ehAdmin()) {
+    <section class="usuarios" aria-labelledby="titulo-usuarios">
+      <h2 id="titulo-usuarios">Usuários cadastrados</h2>
+      <p class="usuarios-sub">Só o administrador vê esta lista.</p>
+
+      @if (erroUsuarios(); as mensagem) {
+        <div class="alerta alerta-erro" role="alert">
+          <i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ mensagem }}</span>
+        </div>
+      } @else {
+        <div class="table-responsive">
+          <table class="table align-middle">
+            <thead>
+              <tr>
+                <th scope="col">Nome</th>
+                <th scope="col">E-mail</th>
+                <th scope="col">Perfil</th>
+                <th scope="col">Cadastrado em</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (u of usuarios(); track u.id) {
+                <tr>
+                  <td>{{ u.nome }}</td>
+                  <td>{{ u.email }}</td>
+                  <td>{{ u.perfil === 'ADMIN' ? 'Administrador' : 'Usuário' }}</td>
+                  <td>{{ u.criadoEm | date: 'dd/MM/yyyy HH:mm' }}</td>
+                </tr>
+              } @empty {
+                <tr><td colspan="4" class="text-secondary">Carregando…</td></tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+  }
+</div>

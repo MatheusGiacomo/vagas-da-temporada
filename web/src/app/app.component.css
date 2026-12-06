@@ -1,0 +1,77 @@
+.barra {
+  background: var(--pinheiro-escuro);
+  min-height: 64px;
+  --bs-navbar-color: rgba(232, 239, 234, 0.8);
+  --bs-navbar-hover-color: #fff;
+  --bs-navbar-active-color: #fff;
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 1.15rem;
+  letter-spacing: -0.01em;
+  color: var(--neblina);
+}
+
+.marca:hover { color: #fff; }
+
+.marca-icone {
+  width: 28px;
+  height: 28px;
+  fill: none;
+  stroke: var(--neblina);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.navbar-toggler {
+  border: 0;
+  color: var(--neblina);
+  font-size: 1.5rem;
+  padding: 0.25rem 0.5rem;
+}
+
+.navbar-toggler:focus { box-shadow: 0 0 0 3px var(--hortensia); }
+
+.nav-link {
+  font-weight: 500;
+  border-bottom: 2px solid transparent;
+}
+
+.nav-link.ativo {
+  color: #fff;
+  border-bottom-color: var(--hortensia-clara);
+}
+
+.usuario {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  color: var(--neblina);
+  font-weight: 500;
+  margin-right: 0.5rem;
+}
+
+.selo-admin {
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--hortensia-clara);
+  color: var(--hortensia-escura);
+  border-radius: 999px;
+  padding: 0.05rem 0.55rem;
+}
+
+.sair { --bs-btn-padding-y: 0.35rem; }
+
+.criar {
+  color: var(--pinheiro-escuro);
+  --bs-btn-padding-y: 0.4rem;
+}
+
+@media (max-width: 767.98px) {
+  .usuario { margin: 0.5rem 0 0.75rem; }
+}

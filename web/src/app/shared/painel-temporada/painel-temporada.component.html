@@ -1,0 +1,64 @@
+<aside class="painel">
+  <div class="painel-texto">
+    <h1 class="painel-titulo">{{ titulo() }}</h1>
+    <p class="painel-sub">{{ texto() }}</p>
+
+    <figure class="calendario" aria-label="Alta temporada: junho e julho">
+      <ol class="meses">
+        @for (mes of meses; track mes.sigla) {
+          <li [class.alta]="mes.alta" [attr.title]="mes.nome">{{ mes.sigla }}</li>
+        }
+      </ol>
+      <figcaption>
+        Alta temporada em junho e julho, com o Festival de Inverno. As contratações começam semanas antes.
+      </figcaption>
+    </figure>
+  </div>
+
+  <svg class="serra" viewBox="0 0 480 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <symbol id="araucaria" viewBox="0 0 60 80">
+        <path d="M30 80V17" fill="none" stroke="currentColor" stroke-width="2.4" />
+        <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+              d="M30 36C23 34 15 29 9 20M30 36C37 34 45 29 51 20M30 28C25 26 19 22 15 15M30 28C35 26 41 22 45 15M30 22C27 20 24 17 22 12M30 22C33 20 36 17 38 12" />
+        <g fill="currentColor">
+          <ellipse cx="9" cy="19.5" rx="8" ry="2.6" />
+          <ellipse cx="51" cy="19.5" rx="8" ry="2.6" />
+          <ellipse cx="15" cy="14.5" rx="6.5" ry="2.3" />
+          <ellipse cx="45" cy="14.5" rx="6.5" ry="2.3" />
+          <ellipse cx="22" cy="11.5" rx="5" ry="2" />
+          <ellipse cx="38" cy="11.5" rx="5" ry="2" />
+          <ellipse cx="30" cy="15.5" rx="4" ry="1.8" />
+        </g>
+      </symbol>
+      <linearGradient id="neblina" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e8efea" stop-opacity="0" />
+        <stop offset="1" stop-color="#e8efea" stop-opacity="0.14" />
+      </linearGradient>
+    </defs>
+
+    <circle cx="372" cy="74" r="22" fill="#dde1f4" opacity="0.85" />
+
+    <!-- serra ao fundo -->
+    <path fill="#365f4d" d="M0 182C40 162 72 172 110 148S182 136 222 122S300 148 342 136S420 116 480 136V300H0Z" />
+    <rect x="0" y="120" width="480" height="90" fill="url(#neblina)" />
+
+    <!-- serra do meio, com araucárias -->
+    <path fill="#28503f" d="M0 214C52 194 92 204 142 190S232 170 282 184S382 200 480 174V300H0Z" />
+    <g color="#28503f">
+      <use href="#araucaria" x="58" y="150" width="40" height="54" />
+      <use href="#araucaria" x="96" y="158" width="30" height="40" />
+      <use href="#araucaria" x="300" y="140" width="42" height="56" />
+      <use href="#araucaria" x="410" y="128" width="36" height="50" />
+    </g>
+
+    <!-- primeiro plano -->
+    <path fill="#183529" d="M0 252C60 234 120 242 180 230S300 224 360 238S440 242 480 232V300H0Z" />
+    <g color="#183529">
+      <use href="#araucaria" x="12" y="160" width="70" height="94" />
+      <use href="#araucaria" x="196" y="172" width="58" height="78" />
+      <use href="#araucaria" x="236" y="190" width="40" height="52" />
+      <use href="#araucaria" x="388" y="150" width="78" height="104" />
+    </g>
+  </svg>
+</aside>

@@ -1,0 +1,20 @@
+# API (Maven / IDEs)
+api/target/
+*.class
+*.log
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+
+# Front-end (Angular)
+web/node_modules/
+web/dist/
+web/.angular/
+web/out-tsc/
+
+# Sistema
+.DS_Store
+Thumbs.db

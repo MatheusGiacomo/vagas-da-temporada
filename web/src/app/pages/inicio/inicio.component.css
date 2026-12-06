@@ -1,0 +1,114 @@
+.inicio {
+  padding-top: clamp(2rem, 4vw, 3rem);
+  padding-bottom: 4rem;
+}
+
+.cabecalho { margin-bottom: 2rem; }
+
+.cabecalho h1 {
+  font-weight: 800;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  letter-spacing: -0.035em;
+  margin-bottom: 0.25rem;
+}
+
+.cabecalho p {
+  color: var(--tinta-suave);
+  margin: 0;
+}
+
+h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.grade {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 20rem;
+  gap: 2rem;
+  align-items: start;
+}
+
+/* ---------- vagas ---------- */
+.vagas-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--pinheiro);
+}
+
+.vazio {
+  text-align: center;
+  padding: 3.5rem 1.5rem;
+  background: var(--neblina);
+  border-radius: 0 0 0.75rem 0.75rem;
+}
+
+.vazio svg {
+  width: 56px;
+  height: 56px;
+  fill: none;
+  stroke: var(--musgo);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  margin-bottom: 1rem;
+}
+
+.vazio-titulo {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 1.2rem;
+  margin-bottom: 0.35rem;
+}
+
+.vazio-texto {
+  color: var(--tinta-suave);
+  max-width: 44ch;
+  margin: 0 auto;
+}
+
+/* ---------- sessão ---------- */
+.sessao {
+  background: #fff;
+  border: 1px solid var(--linha);
+  border-left: 4px solid var(--hortensia);
+  border-radius: 0.5rem;
+  padding: 1.25rem 1.25rem 1.4rem;
+}
+
+.sessao dl { margin: 1rem 0 0; }
+
+.sessao dt {
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--tinta-suave);
+}
+
+.sessao dd {
+  font-weight: 600;
+  margin-bottom: 0.7rem;
+  overflow-wrap: anywhere;
+}
+
+.sessao dd:last-child { margin-bottom: 0; }
+
+/* ---------- usuários (admin) ---------- */
+.usuarios { margin-top: 3rem; }
+
+.usuarios-sub {
+  color: var(--tinta-suave);
+  margin: 0.35rem 0 1rem;
+}
+
+.table th {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--tinta-suave);
+}
+
+@media (max-width: 991.98px) {
+  .grade { grid-template-columns: 1fr; }
+}
