@@ -51,3 +51,144 @@ GET {{api}}/usuarios/me
 ### 7. Listar usuários: só ADMIN (com pousada@vagas.com dá 403)
 GET {{api}}/usuarios
 Authorization: Bearer {{login.response.body.token}}
+
+### ===================== Empresas, vagas e candidaturas =====================
+
+### 8. Cadastrar empresa (201; CNPJ inválido ou repetido dá 400/409)
+POST {{api}}/auth/cadastro/empresa
+Content-Type: application/json
+
+{
+  "nome": "Hotel Mirante da Serra",
+  "cnpj": "12.345.678/0001-95",
+  "segmento": "HOTELARIA",
+  "bairro": "Alto do Capivari",
+  "telefone": "(12) 98888-7777",
+  "email": "mirante@vagas.com",
+  "senha": "mirante123"
+}
+
+### 9. Login da empresa ("perfil" é a opção escolhida na tela)
+# @name loginEmpresa
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "pousada@vagas.com",
+  "senha": "pousada123",
+  "perfil": "EMPRESA"
+}
+
+### 10. Conta de empresa entrando como candidato (403 com mensagem explicando)
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "pousada@vagas.com",
+  "senha": "pousada123",
+  "perfil": "CANDIDATO"
+}
+
+### 11. Login do candidato
+# @name loginCandidato
+POST {{api}}/auth/login
+Content-Type: application/json
+
+{
+  "email": "candidato@vagas.com",
+  "senha": "candidato123",
+  "perfil": "CANDIDATO"
+}
+
+### 12. Pesquisar vagas abertas (pública): por cargo e/ou segmento
+GET {{api}}/vagas?cargo=gar&segmento=GASTRONOMIA
+
+### 13. Resumo da página inicial (pública)
+GET {{api}}/vagas/resumo
+
+### 14. Detalhe de uma vaga (pública; 404 se não existe)
+GET {{api}}/vagas/1
+
+### 15. Publicar vaga (só EMPRESA; 201 + Location)
+# @name novaVaga
+POST {{api}}/vagas
+Authorization: Bearer {{loginEmpresa.response.body.token}}
+Content-Type: application/json
+
+{
+  "cargo": "Mensageiro",
+  "descricao": "Recepção de hóspedes e transporte de bagagens até os chalés.",
+  "tipoContrato": "TEMPORARIO",
+  "salario": 2100.00,
+  "quantidade": 2,
+  "dataLimite": "2027-06-30"
+}
+
+### 16. Editar vaga (200; 404 se for de outra empresa)
+PUT {{api}}/vagas/{{novaVaga.response.body.id}}
+Authorization: Bearer {{loginEmpresa.response.body.token}}
+Content-Type: application/json
+
+{
+  "cargo": "Mensageiro",
+  "descricao": "Recepção de hóspedes e transporte de bagagens até os chalés.",
+  "tipoContrato": "TEMPORARIO",
+  "salario": 2200.00,
+  "quantidade": 3,
+  "dataLimite": "2027-06-30"
+}
+
+### 17. Minhas vagas (abertas e encerradas, com o total de candidaturas)
+# A vaga "Auxiliar de manutenção" da pousada já nasce encerrada: use o id dela no item 18.
+GET {{api}}/empresas/minha/vagas
+Authorization: Bearer {{loginEmpresa.response.body.token}}
+
+### 18. Editar vaga encerrada -> 422 VagaEncerradaException (troque o id)
+PUT {{api}}/vagas/3
+Authorization: Bearer {{loginEmpresa.response.body.token}}
+Content-Type: application/json
+
+{
+  "cargo": "Auxiliar de manutenção",
+  "descricao": "Pequenos reparos, cuidado com a lareira dos chalés e com o jardim.",
+  "tipoContrato": "TEMPORARIO",
+  "salario": 2100.00,
+  "quantidade": 1,
+  "dataLimite": "2027-06-30"
+}
+
+### 19. Candidatar-se (só CANDIDATO; 409 se repetir, 422 se a vaga encerrou)
+# @name candidatura
+POST {{api}}/vagas/{{novaVaga.response.body.id}}/candidaturas
+Authorization: Bearer {{loginCandidato.response.body.token}}
+Content-Type: application/json
+
+{
+  "telefone": "(12) 99999-8888",
+  "mensagem": "Trabalhei na temporada passada em uma pousada."
+}
+
+### 20. Minhas candidaturas
+GET {{api}}/candidaturas/minhas
+Authorization: Bearer {{loginCandidato.response.body.token}}
+
+### 21. Candidatos de uma vaga (só a empresa dona)
+GET {{api}}/vagas/{{novaVaga.response.body.id}}/candidaturas
+Authorization: Bearer {{loginEmpresa.response.body.token}}
+
+### 22. Empresa aprova a candidatura (EM_ANALISE, APROVADA ou RECUSADA)
+PATCH {{api}}/candidaturas/{{candidatura.response.body.id}}/status
+Authorization: Bearer {{loginEmpresa.response.body.token}}
+Content-Type: application/json
+
+{
+  "status": "APROVADA"
+}
+
+### 23. Candidato desiste (204)
+DELETE {{api}}/candidaturas/{{candidatura.response.body.id}}
+Authorization: Bearer {{loginCandidato.response.body.token}}
+
+### 24. Excluir vaga (204; apaga as candidaturas junto)
+DELETE {{api}}/vagas/{{novaVaga.response.body.id}}
+Authorization: Bearer {{loginEmpresa.response.body.token}}

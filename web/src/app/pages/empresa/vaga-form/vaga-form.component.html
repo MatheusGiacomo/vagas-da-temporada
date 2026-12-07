@@ -1,0 +1,142 @@
+<div class="container-xl pagina pagina-estreita">
+  <a class="voltar" routerLink="/empresa"><i class="bi bi-arrow-left" aria-hidden="true"></i>Minhas vagas</a>
+
+  <header class="cabecalho-pagina">
+    <h1>{{ editando() ? 'Editar vaga' : 'Publicar vaga' }}</h1>
+    <p>
+      @if (editando()) {
+        As alterações aparecem na pesquisa assim que você salvar.
+      } @else {
+        A vaga aparece na pesquisa assim que você publicar e sai sozinha depois da data limite.
+      }
+    </p>
+  </header>
+
+  @if (naoEncontrada()) {
+    <div class="vazio">
+      <p class="vazio-titulo">Vaga não encontrada.</p>
+      <p>Ela pode ter sido excluída, ou não é da sua empresa.</p>
+      <a class="btn btn-primary" routerLink="/empresa">Voltar para minhas vagas</a>
+    </div>
+  } @else if (carregando()) {
+    <p class="carregando"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Carregando vaga…</p>
+  } @else {
+    <form class="formulario" [formGroup]="form" (ngSubmit)="salvar()" novalidate>
+      @if (bloqueada()) {
+        <div class="alerta alerta-info" role="status">
+          <i class="bi bi-lock" aria-hidden="true"></i>
+          <span>
+            {{ erro() ?? 'Esta vaga já passou da data limite e está encerrada. Vagas encerradas não podem ser editadas.' }}
+            Para contratar mais pessoas, publique uma vaga nova.
+          </span>
+        </div>
+      } @else if (erro(); as mensagem) {
+        <div class="alerta alerta-erro" role="alert">
+          <i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ mensagem }}</span>
+        </div>
+      }
+
+      <div class="mb-4">
+        <label for="cargo" class="form-label">Cargo</label>
+        <input id="cargo" type="text" class="form-control" formControlName="cargo"
+               placeholder="Ex.: Recepcionista, Garçom, Camareira" [class.is-invalid]="invalido('cargo')">
+        @if (invalido('cargo')) {
+          <div class="invalid-feedback d-block">
+            @if (tem('cargo', 'required')) { Informe o cargo. }
+            @else if (tem('cargo', 'minlength')) { O cargo deve ter pelo menos 3 caracteres. }
+            @else if (tem('cargo', 'maxlength')) { O cargo deve ter no máximo 100 caracteres. }
+            @else if (erroApi('cargo')) { {{ erroApi('cargo') }} }
+          </div>
+        }
+      </div>
+
+      <div class="mb-4">
+        <label for="descricao" class="form-label">Descrição</label>
+        <textarea id="descricao" class="form-control" rows="6" formControlName="descricao"
+                  placeholder="O que a pessoa vai fazer, horários e escala, se precisa de experiência, benefícios…"
+                  [class.is-invalid]="invalido('descricao')"></textarea>
+        <div class="form-text d-flex justify-content-between">
+          <span>Pelo menos 20 caracteres.</span>
+          <span>{{ form.controls.descricao.value.length }}/2000</span>
+        </div>
+        @if (invalido('descricao')) {
+          <div class="invalid-feedback d-block">
+            @if (tem('descricao', 'required')) { Descreva a vaga. }
+            @else if (tem('descricao', 'minlength')) { Escreva pelo menos 20 caracteres. }
+            @else if (tem('descricao', 'maxlength')) { No máximo 2000 caracteres. }
+            @else if (erroApi('descricao')) { {{ erroApi('descricao') }} }
+          </div>
+        }
+      </div>
+
+      <fieldset class="mb-4">
+        <legend class="form-label">Tipo de contrato</legend>
+        <div class="tipos">
+          @for (t of tipos; track t.valor) {
+            <input type="radio" class="btn-check" [id]="'tipo-' + t.valor" formControlName="tipoContrato" [value]="t.valor">
+            <label class="tipo" [for]="'tipo-' + t.valor">{{ t.rotulo }}</label>
+          }
+        </div>
+      </fieldset>
+
+      <div class="row g-3 mb-4">
+        <div class="col-sm-5">
+          <label for="salario" class="form-label">Remuneração {{ periodo() }}</label>
+          <div class="input-group">
+            <span class="input-group-text">R$</span>
+            <input id="salario" type="number" min="1" step="0.01" inputmode="decimal" class="form-control"
+                   formControlName="salario" placeholder="2200,00" [class.is-invalid]="invalido('salario')">
+          </div>
+          @if (invalido('salario')) {
+            <div class="invalid-feedback d-block">
+              @if (tem('salario', 'required')) { Informe a remuneração. }
+              @else if (tem('salario', 'min')) { A remuneração deve ser maior que zero. }
+              @else if (tem('salario', 'max')) { Valor alto demais. }
+              @else if (erroApi('salario')) { {{ erroApi('salario') }} }
+            </div>
+          }
+        </div>
+
+        <div class="col-sm-3">
+          <label for="quantidade" class="form-label">Pessoas</label>
+          <input id="quantidade" type="number" min="1" max="500" step="1" class="form-control"
+                 formControlName="quantidade" [class.is-invalid]="invalido('quantidade')">
+          @if (invalido('quantidade')) {
+            <div class="invalid-feedback d-block">
+              @if (tem('quantidade', 'required')) { Informe quantas pessoas. }
+              @else if (tem('quantidade', 'min')) { Pelo menos 1. }
+              @else if (tem('quantidade', 'max')) { No máximo 500. }
+              @else if (erroApi('quantidade')) { {{ erroApi('quantidade') }} }
+            </div>
+          }
+        </div>
+
+        <div class="col-sm-4">
+          <label for="dataLimite" class="form-label">Recebe candidaturas até</label>
+          <input id="dataLimite" type="date" class="form-control" formControlName="dataLimite"
+                 [min]="hoje" [class.is-invalid]="invalido('dataLimite')">
+          @if (invalido('dataLimite')) {
+            <div class="invalid-feedback d-block">
+              @if (tem('dataLimite', 'required')) { Informe a data limite. }
+              @else if (tem('dataLimite', 'passado')) { A data limite não pode estar no passado. }
+              @else if (erroApi('dataLimite')) { {{ erroApi('dataLimite') }} }
+            </div>
+          } @else {
+            <div class="form-text">Depois desse dia a vaga encerra.</div>
+          }
+        </div>
+      </div>
+
+      <div class="botoes">
+        <a class="btn btn-outline-primary" routerLink="/empresa">Cancelar</a>
+        <button type="submit" class="btn btn-primary" [disabled]="enviando() || bloqueada()">
+          @if (enviando()) {
+            <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Salvando…
+          } @else {
+            {{ editando() ? 'Salvar alterações' : 'Publicar vaga' }}
+          }
+        </button>
+      </div>
+    </form>
+  }
+</div>

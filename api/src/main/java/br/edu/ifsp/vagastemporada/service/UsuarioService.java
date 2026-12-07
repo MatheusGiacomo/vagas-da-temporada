@@ -23,23 +23,30 @@ public class UsuarioService {
         this.passwordEncoder = passwordEncoder;
     }
 
-    /** Cadastro publico: todo novo usuario entra com o perfil USUARIO. */
+    /** Cadastro publico de candidato. */
     @Transactional
-    public UsuarioResponse cadastrar(CadastroRequest dados) {
-        String email = dados.email().trim().toLowerCase();
+    public UsuarioResponse cadastrarCandidato(CadastroRequest dados) {
+        return UsuarioResponse.de(criarConta(dados.nome(), dados.email(), dados.senha(), Perfil.CANDIDATO));
+    }
 
-        if (usuarioRepository.existsByEmailIgnoreCase(email)) {
+    /**
+     * Cria a conta de acesso (usada pelo cadastro de candidato e pelo de empresa).
+     * Confere o e-mail repetido e guarda a senha com BCrypt.
+     */
+    @Transactional
+    public Usuario criarConta(String nome, String email, String senha, Perfil perfil) {
+        String emailNormalizado = email.trim().toLowerCase();
+
+        if (usuarioRepository.existsByEmailIgnoreCase(emailNormalizado)) {
             throw new EmailJaCadastradoException();
         }
 
-        Usuario usuario = new Usuario(
-                dados.nome().trim(),
-                email,
-                passwordEncoder.encode(dados.senha()), // BCrypt
-                Perfil.USUARIO
-        );
-
-        return UsuarioResponse.de(usuarioRepository.save(usuario));
+        return usuarioRepository.save(new Usuario(
+                nome.trim(),
+                emailNormalizado,
+                passwordEncoder.encode(senha), // BCrypt
+                perfil
+        ));
     }
 
     @Transactional(readOnly = true)

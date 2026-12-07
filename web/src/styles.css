@@ -135,6 +135,19 @@ a { text-underline-offset: 0.18em; }
   max-width: 25rem;
 }
 
+.form-auth-larga { max-width: 34rem; }
+
+.form-auth fieldset { margin-bottom: 0.5rem; }
+
+.form-auth legend {
+  font-family: var(--fonte-titulo);
+  font-size: 1.05rem;
+  font-weight: 700;
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--linha);
+}
+
 .form-auth h2 {
   font-size: 2rem;
   font-weight: 700;
@@ -193,4 +206,155 @@ a { text-underline-offset: 0.18em; }
     grid-template-columns: 1fr;
     min-height: 0;
   }
+}
+
+/* ---------- Páginas internas ---------- */
+.pagina {
+  padding-top: clamp(2rem, 4vw, 3rem);
+  padding-bottom: 4rem;
+}
+
+.pagina-estreita { max-width: 960px; }
+
+.cabecalho-pagina { margin-bottom: 1.75rem; }
+
+.cabecalho-pagina h1 {
+  font-weight: 800;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  letter-spacing: -0.035em;
+  margin-bottom: 0.25rem;
+}
+
+.cabecalho-pagina p {
+  color: var(--tinta-suave);
+  margin: 0;
+  max-width: 62ch;
+}
+
+.voltar {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 500;
+  text-decoration: none;
+  margin-bottom: 1rem;
+}
+
+.voltar:hover { text-decoration: underline; }
+
+/* Lista vazia: diz o que fazer em seguida */
+.vazio {
+  padding: 2.5rem 1.5rem;
+  background: var(--neblina);
+  border-radius: 0 0 0.75rem 0.75rem;
+  color: var(--tinta-suave);
+}
+
+.vazio p { margin: 0; }
+
+.vazio .vazio-titulo {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: var(--tinta);
+  margin-bottom: 0.3rem;
+}
+
+.vazio .btn { margin-top: 1.25rem; }
+
+.carregando { color: var(--tinta-suave); padding: 1.5rem 0; }
+
+/* Selos de situação */
+.selo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  border-radius: 999px;
+  padding: 0.12rem 0.7rem;
+  white-space: nowrap;
+}
+
+.selo-EM_ANALISE { background: #fdf0d9; color: #7a4a12; }
+.selo-APROVADA { background: #dcefe3; color: #1d5a39; }
+.selo-RECUSADA { background: #f3e1df; color: #8a231d; }
+.selo-aberta { background: #dcefe3; color: #1d5a39; }
+.selo-encerrada { background: #e6e9e7; color: var(--tinta-suave); }
+
+/* Barra de título de uma lista */
+.lista-topo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+  padding-bottom: 0.9rem;
+  border-bottom: 2px solid var(--pinheiro);
+}
+
+.lista-topo h2 {
+  font-size: 1.35rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.btn-outline-danger {
+  --bs-btn-color: #b3362f;
+  --bs-btn-border-color: #d9a39f;
+  --bs-btn-hover-bg: #b3362f;
+  --bs-btn-hover-border-color: #b3362f;
+}
+
+/* Seletor de opção em formato de abas (login e cadastro) */
+.abas-perfil {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  padding: 0.3rem;
+  background: var(--neblina);
+  border-radius: 0.7rem;
+  margin-bottom: 1.75rem;
+}
+
+.abas-perfil input { position: absolute; opacity: 0; pointer-events: none; }
+
+.abas-perfil label,
+.abas-perfil a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.6rem 0.5rem;
+  border-radius: 0.5rem;
+  font-weight: 600;
+  color: var(--tinta-suave);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 0.15s, color 0.15s;
+}
+
+.abas-perfil label:hover,
+.abas-perfil a:hover { color: var(--tinta); }
+
+.abas-perfil input:checked + label,
+.abas-perfil a.ativa {
+  background: #fff;
+  color: var(--pinheiro);
+  box-shadow: 0 1px 3px rgba(20, 42, 34, 0.15);
+}
+
+.abas-perfil input:focus-visible + label {
+  outline: 3px solid var(--hortensia);
+  outline-offset: 1px;
+}
+
+.form-select {
+  padding: 0.7rem 0.9rem;
+  border-color: #c3cfc8;
+}
+
+.form-select:focus {
+  border-color: var(--hortensia);
+  box-shadow: 0 0 0 0.22rem rgba(88, 103, 184, 0.25);
 }

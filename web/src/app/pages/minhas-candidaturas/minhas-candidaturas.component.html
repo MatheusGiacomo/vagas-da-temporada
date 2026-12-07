@@ -1,0 +1,60 @@
+<div class="container-xl pagina pagina-estreita">
+  <header class="cabecalho-pagina">
+    <h1>Olá, {{ primeiroNome() }}.</h1>
+    <p>
+      Aqui ficam as vagas em que você se candidatou. Quando a empresa responder, a situação muda
+      @if (aprovadas()) { e você já tem {{ aprovadas() }} {{ aprovadas() === 1 ? 'candidatura aprovada' : 'candidaturas aprovadas' }}. }
+      @else { aqui. }
+    </p>
+  </header>
+
+  @if (mensagem(); as m) {
+    <div class="alerta alerta-ok" role="status">
+      <i class="bi bi-check-circle" aria-hidden="true"></i><span>{{ m }}</span>
+    </div>
+  }
+  @if (erro(); as m) {
+    <div class="alerta alerta-erro" role="alert">
+      <i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ m }}</span>
+    </div>
+  }
+
+  @if (candidaturas(); as lista) {
+    <div class="lista-topo">
+      <h2>Minhas candidaturas</h2>
+      <a class="btn btn-sm btn-outline-primary" routerLink="/vagas">Procurar mais vagas</a>
+    </div>
+
+    @for (c of lista; track c.id) {
+      <article class="item" [class]="'item status-' + c.status">
+        <div class="item-info">
+          <h3><a [routerLink]="['/vagas', c.vaga.id]">{{ c.vaga.cargo }}</a></h3>
+          <p class="empresa">{{ c.vaga.empresa.nome }}, {{ c.vaga.empresa.bairro }}</p>
+          <p class="meta">
+            <span>{{ c.vaga.salario | currency: 'BRL' : 'symbol' : '1.0-2' }} {{ periodoSalario(c.vaga.tipoContrato) }}</span>
+            <span>Enviada em {{ c.criadaEm | date: 'dd/MM/yyyy' }}</span>
+            <span>Contato: {{ formatarTelefone(c.telefone) }}</span>
+          </p>
+        </div>
+        <div class="item-lado">
+          <span class="selo" [class]="'selo selo-' + c.status">{{ rotuloStatus(c.status) }}</span>
+          @if (c.status === 'APROVADA') {
+            <p class="dica">A empresa deve entrar em contato pelo telefone que você deixou.</p>
+          } @else if (c.vaga.encerrada && c.status === 'EM_ANALISE') {
+            <p class="dica">Inscrições encerradas. A empresa ainda está escolhendo.</p>
+          }
+          <button type="button" class="btn btn-sm btn-link desistir" (click)="desistir(c)"
+                  [disabled]="removendo() === c.id">Desistir</button>
+        </div>
+      </article>
+    } @empty {
+      <div class="vazio">
+        <p class="vazio-titulo">Você ainda não se candidatou a nenhuma vaga.</p>
+        <p>Pesquise por cargo ou segmento. Para se candidatar, basta deixar um telefone e, se quiser, uma mensagem.</p>
+        <a class="btn btn-primary" routerLink="/vagas">Ver vagas abertas</a>
+      </div>
+    }
+  } @else {
+    <p class="carregando"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Carregando candidaturas…</p>
+  }
+</div>

@@ -1,0 +1,63 @@
+<div class="container-xl pagina pagina-estreita">
+  <a class="voltar" routerLink="/empresa"><i class="bi bi-arrow-left" aria-hidden="true"></i>Minhas vagas</a>
+
+  <header class="cabecalho-pagina">
+    <h1>Candidatos{{ vaga() ? ': ' + vaga()!.cargo : '' }}</h1>
+    @if (candidatos()?.length) {
+      <p>
+        {{ contagem().total }} {{ contagem().total === 1 ? 'pessoa se candidatou' : 'pessoas se candidataram' }},
+        {{ contagem().analise }} em análise e {{ contagem().aprovadas }}
+        {{ contagem().aprovadas === 1 ? 'aprovada' : 'aprovadas' }}.
+        A pessoa vê a situação que você escolher em Minhas candidaturas.
+      </p>
+    }
+  </header>
+
+  @if (erro(); as mensagem) {
+    <div class="alerta alerta-erro" role="alert">
+      <i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ mensagem }}</span>
+    </div>
+  }
+
+  @if (candidatos(); as lista) {
+    @for (c of lista; track c.id) {
+      <article class="candidato">
+        <div class="pessoa">
+          <h2>{{ c.nome }}</h2>
+          <p class="enviado">Candidatou-se em {{ c.criadaEm | date: "dd/MM/yyyy 'às' HH:mm" }}</p>
+          <p class="contatos">
+            <a [href]="linkWhatsapp(c.telefone)" target="_blank" rel="noopener">
+              <i class="bi bi-whatsapp" aria-hidden="true"></i>{{ formatarTelefone(c.telefone) }}
+            </a>
+            <a [href]="'mailto:' + c.email"><i class="bi bi-envelope" aria-hidden="true"></i>{{ c.email }}</a>
+          </p>
+          @if (c.mensagem) {
+            <blockquote>{{ c.mensagem }}</blockquote>
+          }
+        </div>
+
+        <div class="situacao" role="radiogroup" [attr.aria-label]="'Situação de ' + c.nome">
+          @for (o of opcoes; track o.valor) {
+            <button type="button" role="radio" class="opcao" [class]="'opcao opcao-' + o.valor"
+                    [class.marcada]="c.status === o.valor" [attr.aria-checked]="c.status === o.valor"
+                    [disabled]="salvando() === c.id" (click)="alterar(c, o.valor)">
+              {{ o.rotulo }}
+            </button>
+          }
+        </div>
+      </article>
+    } @empty {
+      @if (!erro()) {
+        <div class="vazio">
+          <p class="vazio-titulo">Ninguém se candidatou ainda.</p>
+          <p>Compartilhe o link da vaga nos grupos da cidade para ela chegar a mais gente.</p>
+          @if (vaga(); as v) {
+            <a class="btn btn-outline-primary" [routerLink]="['/vagas', v.id]">Abrir a página da vaga</a>
+          }
+        </div>
+      }
+    }
+  } @else {
+    <p class="carregando"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Carregando candidatos…</p>
+  }
+</div>

@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, input, signal } from '@angular/core';
 import {
   AbstractControl,
   NonNullableFormBuilder,
@@ -40,6 +40,9 @@ export class CadastroComponent {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
 
+  /** Página para voltar depois do login (ex.: a vaga em que a pessoa queria se candidatar). */
+  readonly voltar = input<string>();
+
   protected readonly enviando = signal(false);
   protected readonly erro = signal<string | null>(null);
   protected readonly mostrarSenha = signal(false);
@@ -77,9 +80,11 @@ export class CadastroComponent {
     const { nome, email, senha } = this.form.getRawValue();
     this.enviando.set(true);
 
-    this.auth.cadastrar({ nome, email, senha }).subscribe({
+    this.auth.cadastrarCandidato({ nome, email, senha }).subscribe({
       next: (usuario) => {
-        this.router.navigate(['/login'], { queryParams: { cadastro: 'ok', email: usuario.email } });
+        this.router.navigate(['/login'], {
+          queryParams: { cadastro: 'ok', email: usuario.email, tipo: 'candidato', voltar: this.voltar() || null },
+        });
       },
       error: (e) => {
         const erro = lerErroApi(e);

@@ -1,0 +1,242 @@
+<section class="hero" aria-labelledby="titulo-hero">
+  <div class="container-xl hero-conteudo">
+    <h1 id="titulo-hero" class="hero-titulo">Tem vaga na serra neste inverno.</h1>
+    <p class="hero-sub">
+      Hotéis, restaurantes e lojas de Campos do Jordão publicam aqui as vagas da alta temporada.
+      Pesquise, candidate-se em poucos minutos e acompanhe a resposta da empresa.
+    </p>
+
+    <form class="busca" role="search" (ngSubmit)="pesquisar()">
+      <div class="busca-campo">
+        <label for="busca-cargo" class="visually-hidden">Cargo</label>
+        <i class="bi bi-search" aria-hidden="true"></i>
+        <input id="busca-cargo" name="cargo" type="search" [(ngModel)]="cargo"
+               placeholder="Qual trabalho você procura?" autocomplete="off">
+      </div>
+      <div class="busca-campo busca-segmento">
+        <label for="busca-segmento" class="visually-hidden">Segmento</label>
+        <select id="busca-segmento" name="segmento" [(ngModel)]="segmento">
+          <option value="">Todos os segmentos</option>
+          @for (s of segmentos; track s.valor) {
+            <option [value]="s.valor">{{ s.rotulo }}</option>
+          }
+        </select>
+      </div>
+      <button type="submit" class="btn btn-busca">Pesquisar vagas</button>
+    </form>
+
+    <div class="procurados">
+      <span>Procurados:</span>
+      @for (p of procurados; track p) {
+        <a [routerLink]="['/vagas']" [queryParams]="{ cargo: p }">{{ p }}</a>
+      }
+    </div>
+
+    @if (resumo(); as r) {
+      @if (r.vagasAbertas > 0) {
+        <p class="agora">
+          <span class="ponto" aria-hidden="true"></span>
+          Hoje há {{ plural(r.vagasAbertas, 'vaga aberta', 'vagas abertas') }}
+          em {{ plural(r.empresas, 'empresa', 'empresas') }},
+          somando {{ plural(r.postos, 'posto de trabalho', 'postos de trabalho') }}.
+        </p>
+      }
+    }
+  </div>
+
+  <svg class="serra" viewBox="0 0 1440 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <defs>
+      <symbol id="hero-araucaria" viewBox="0 0 60 80">
+        <path d="M30 80V17" fill="none" stroke="currentColor" stroke-width="2.4" />
+        <path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+              d="M30 36C23 34 15 29 9 20M30 36C37 34 45 29 51 20M30 28C25 26 19 22 15 15M30 28C35 26 41 22 45 15M30 22C27 20 24 17 22 12M30 22C33 20 36 17 38 12" />
+        <g fill="currentColor">
+          <ellipse cx="9" cy="19.5" rx="8" ry="2.6" />
+          <ellipse cx="51" cy="19.5" rx="8" ry="2.6" />
+          <ellipse cx="15" cy="14.5" rx="6.5" ry="2.3" />
+          <ellipse cx="45" cy="14.5" rx="6.5" ry="2.3" />
+          <ellipse cx="22" cy="11.5" rx="5" ry="2" />
+          <ellipse cx="38" cy="11.5" rx="5" ry="2" />
+          <ellipse cx="30" cy="15.5" rx="4" ry="1.8" />
+        </g>
+      </symbol>
+      <linearGradient id="hero-neblina" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#e8efea" stop-opacity="0" />
+        <stop offset="1" stop-color="#e8efea" stop-opacity="0.16" />
+      </linearGradient>
+    </defs>
+
+    <circle class="sol" cx="1180" cy="34" r="26" fill="#dde1f4" />
+
+    <g class="camada c1">
+      <path fill="#365f4d" d="M0 170C90 140 170 156 260 128S420 104 520 120S680 150 780 126S960 92 1060 112S1240 146 1340 118L1440 104V300H0Z" />
+      <rect x="0" y="100" width="1440" height="110" fill="url(#hero-neblina)" />
+    </g>
+
+    <g class="camada c2">
+      <path fill="#28503f" d="M0 214C110 188 210 200 330 182S540 160 660 178S880 200 1000 180S1250 158 1440 176V300H0Z" />
+      <g color="#28503f">
+        <use href="#hero-araucaria" x="120" y="138" width="44" height="58" />
+        <use href="#hero-araucaria" x="160" y="150" width="32" height="42" />
+        <use href="#hero-araucaria" x="610" y="118" width="46" height="62" />
+        <use href="#hero-araucaria" x="920" y="128" width="40" height="54" />
+        <use href="#hero-araucaria" x="1290" y="112" width="48" height="64" />
+      </g>
+    </g>
+
+    <g class="camada c3">
+      <path fill="#183529" d="M0 256C120 236 240 246 360 232S600 222 720 238S940 250 1060 234S1300 226 1440 240V300H0Z" />
+      <g color="#183529">
+        <use href="#hero-araucaria" x="20" y="150" width="78" height="104" />
+        <use href="#hero-araucaria" x="430" y="166" width="60" height="80" />
+        <use href="#hero-araucaria" x="476" y="188" width="40" height="52" />
+        <use href="#hero-araucaria" x="1110" y="148" width="80" height="106" />
+        <use href="#hero-araucaria" x="1180" y="180" width="44" height="58" />
+      </g>
+    </g>
+
+    <!-- a última serra tem a cor da página: as montanhas "recortam" o conteúdo -->
+    <path class="camada c4" fill="#fafcfb" d="M0 286C200 272 400 280 620 274S1040 268 1240 278S1380 284 1440 280V300H0Z" />
+  </svg>
+</section>
+
+<section class="container-xl secao" aria-labelledby="titulo-vagas">
+  <div class="secao-topo">
+    <div>
+      <h2 id="titulo-vagas">Vagas abertas agora</h2>
+      <p class="secao-sub">As mais recentes. Clique para ver a descrição completa e se candidatar.</p>
+    </div>
+    <a class="btn btn-outline-primary" routerLink="/vagas">Ver todas as vagas</a>
+  </div>
+
+  @if (vagas(); as lista) {
+    @if (erro(); as mensagem) {
+      <div class="alerta alerta-erro" role="alert">
+        <i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ mensagem }}</span>
+      </div>
+    } @else if (lista.length === 0) {
+      <div class="vazio">
+        <p class="vazio-titulo">Nenhuma vaga aberta no momento.</p>
+        <p>As empresas costumam publicar a partir de maio. Crie sua conta para se candidatar assim que abrirem.</p>
+      </div>
+    } @else {
+      <div class="lista">
+        @for (v of lista; track v.id) {
+          <app-vaga-linha [vaga]="v" />
+        }
+      </div>
+    }
+  } @else {
+    <div class="lista carregando" aria-busy="true" aria-label="Carregando vagas">
+      @for (i of [1, 2, 3]; track i) {
+        <div class="esqueleto"></div>
+      }
+    </div>
+  }
+</section>
+
+<section class="como" aria-labelledby="titulo-como">
+  <div class="container-xl">
+    <h2 id="titulo-como">Como funciona</h2>
+    <div class="como-grade">
+      <div class="trilha">
+        <h3><i class="bi bi-person" aria-hidden="true"></i>Para quem procura trabalho</h3>
+        <ol>
+          <li>
+            <strong>Crie sua conta</strong>
+            <span>Só nome, e-mail e senha. Não precisa de currículo pronto.</span>
+          </li>
+          <li>
+            <strong>Encontre a vaga</strong>
+            <span>Pesquise por cargo ou segmento e veja salário, tipo de contrato e prazo.</span>
+          </li>
+          <li>
+            <strong>Candidate-se e acompanhe</strong>
+            <span>Deixe seu telefone e uma mensagem. Quando a empresa responder, a situação aparece em Minhas candidaturas.</span>
+          </li>
+        </ol>
+        @if (!auth.logado()) {
+          <a class="btn btn-primary" routerLink="/cadastro">Criar conta de candidato</a>
+        }
+      </div>
+
+      <div class="trilha">
+        <h3><i class="bi bi-shop" aria-hidden="true"></i>Para empresas</h3>
+        <ol>
+          <li>
+            <strong>Cadastre a empresa</strong>
+            <span>CNPJ, segmento, bairro e um telefone de contato.</span>
+          </li>
+          <li>
+            <strong>Publique a vaga</strong>
+            <span>Cargo, remuneração, quantidade de pessoas e até quando recebe candidaturas.</span>
+          </li>
+          <li>
+            <strong>Escolha quem contratar</strong>
+            <span>Veja o contato de cada candidato, aprove ou recuse. Na data limite a vaga sai do ar sozinha.</span>
+          </li>
+        </ol>
+        @if (!auth.logado()) {
+          <a class="btn btn-outline-primary" routerLink="/cadastro/empresa">Cadastrar minha empresa</a>
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="container-xl secao" aria-labelledby="titulo-calendario">
+  <div class="calendario-texto">
+    <h2 id="titulo-calendario">Quando a cidade mais contrata</h2>
+    <p class="secao-sub">
+      Junho e julho são os meses mais cheios, com o Festival de Inverno. As contratações começam em maio,
+      então vale criar a conta antes e ficar de olho nas vagas novas.
+    </p>
+  </div>
+
+  <figure class="calendario">
+    <ol class="picos">
+      @for (m of meses; track m.sigla) {
+        <li [class]="m.movimento" [attr.aria-label]="m.nome + ': ' + rotuloMovimento[m.movimento] + (m.nota ? ', ' + m.nota : '')">
+          <span class="pico" aria-hidden="true"></span>
+          <span class="mes" aria-hidden="true">{{ m.sigla }}</span>
+          @if (m.nota) {
+            <span class="nota" aria-hidden="true">{{ m.nota }}</span>
+          }
+        </li>
+      }
+    </ol>
+    <figcaption>
+      <span class="legenda alta">alta temporada</span>
+      <span class="legenda media">movimento médio</span>
+      <span class="legenda baixa">baixa temporada</span>
+      <span class="aviso">Movimento turístico aproximado.</span>
+    </figcaption>
+  </figure>
+</section>
+
+@if (!auth.logado()) {
+  <section class="chamada" aria-labelledby="titulo-chamada">
+    <div class="container-xl chamada-conteudo">
+      <div>
+        <h2 id="titulo-chamada">Sua empresa contrata para a temporada?</h2>
+        <p>Publique as vagas e receba as candidaturas num lugar só, sem perder contato em grupo de WhatsApp.</p>
+      </div>
+      <div class="chamada-acoes">
+        <a class="btn btn-light" routerLink="/cadastro/empresa">Cadastrar minha empresa</a>
+        <a class="btn btn-outline-light" routerLink="/login" [queryParams]="{ tipo: 'empresa' }">Já tenho conta</a>
+      </div>
+    </div>
+  </section>
+} @else if (auth.ehEmpresa()) {
+  <section class="chamada" aria-labelledby="titulo-chamada">
+    <div class="container-xl chamada-conteudo">
+      <div>
+        <h2 id="titulo-chamada">Precisa de mais gente na equipe?</h2>
+        <p>Publique uma vaga nova e ela aparece na pesquisa na hora.</p>
+      </div>
+      <div class="chamada-acoes">
+        <a class="btn btn-light" routerLink="/empresa/vagas/nova">Publicar vaga</a>
+      </div>
+    </div>
+  </section>
+}

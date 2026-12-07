@@ -1,0 +1,166 @@
+<div class="tela-auth">
+  <app-painel-temporada
+    titulo="Monte a equipe da temporada sem garimpar grupo de WhatsApp."
+    texto="Cadastre a empresa uma vez, publique quantas vagas precisar e veja quem se candidatou a cada uma." />
+
+  <section class="tela-auth-form">
+    <form class="form-auth form-auth-larga" [formGroup]="form" (ngSubmit)="cadastrar()" novalidate>
+      <h2>Cadastrar empresa</h2>
+      <p class="intro">Com a conta da empresa você publica vagas e recebe as candidaturas.</p>
+
+      <nav class="abas-perfil" aria-label="Tipo de conta">
+        <a routerLink="/cadastro"><i class="bi bi-person" aria-hidden="true"></i>Procuro vaga</a>
+        <a class="ativa" routerLink="/cadastro/empresa" aria-current="page"><i class="bi bi-shop" aria-hidden="true"></i>Sou empresa</a>
+      </nav>
+
+      @if (erro(); as mensagem) {
+        <div class="alerta alerta-erro" role="alert">
+          <i class="bi bi-exclamation-circle" aria-hidden="true"></i>
+          <span>{{ mensagem }}</span>
+        </div>
+      }
+
+      <fieldset>
+        <legend>Dados da empresa</legend>
+
+        <div class="mb-3">
+          <label for="nome" class="form-label">Nome da empresa</label>
+          <input id="nome" type="text" class="form-control" formControlName="nome"
+                 autocomplete="organization" placeholder="Ex.: Pousada Vale Verde" [class.is-invalid]="invalido('nome')">
+          @if (invalido('nome')) {
+            <div class="invalid-feedback d-block">
+              @if (tem('nome', 'required')) { Informe o nome da empresa. }
+              @else if (tem('nome', 'minlength')) { O nome deve ter pelo menos 3 caracteres. }
+              @else if (tem('nome', 'maxlength')) { O nome deve ter no máximo 100 caracteres. }
+              @else if (erroApi('nome')) { {{ erroApi('nome') }} }
+            </div>
+          }
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <label for="cnpj" class="form-label">CNPJ</label>
+            <input id="cnpj" type="text" inputmode="numeric" class="form-control" formControlName="cnpj"
+                   placeholder="00.000.000/0000-00" (blur)="formatar('cnpj')" [class.is-invalid]="invalido('cnpj')">
+            @if (invalido('cnpj')) {
+              <div class="invalid-feedback d-block">
+                @if (tem('cnpj', 'required')) { Informe o CNPJ. }
+                @else if (tem('cnpj', 'cnpj')) { Confira o CNPJ: os números não formam um CNPJ válido. }
+                @else if (erroApi('cnpj')) { {{ erroApi('cnpj') }} }
+              </div>
+            }
+          </div>
+          <div class="col-sm-6">
+            <label for="segmento" class="form-label">Segmento</label>
+            <select id="segmento" class="form-select" formControlName="segmento" [class.is-invalid]="invalido('segmento')">
+              <option value="" disabled>Escolha</option>
+              @for (s of segmentos; track s.valor) {
+                <option [value]="s.valor">{{ s.rotulo }}</option>
+              }
+            </select>
+            @if (invalido('segmento')) {
+              <div class="invalid-feedback d-block">Escolha o segmento.</div>
+            }
+          </div>
+        </div>
+
+        <div class="row g-3 mb-3">
+          <div class="col-sm-6">
+            <label for="bairro" class="form-label">Bairro</label>
+            <input id="bairro" type="text" class="form-control" formControlName="bairro" list="lista-bairros"
+                   autocomplete="off" [class.is-invalid]="invalido('bairro')">
+            <datalist id="lista-bairros">
+              @for (b of bairros; track b) {
+                <option [value]="b"></option>
+              }
+            </datalist>
+            @if (invalido('bairro')) {
+              <div class="invalid-feedback d-block">
+                @if (tem('bairro', 'required')) { Informe o bairro. }
+                @else if (tem('bairro', 'maxlength')) { O bairro deve ter no máximo 60 caracteres. }
+                @else if (erroApi('bairro')) { {{ erroApi('bairro') }} }
+              </div>
+            }
+          </div>
+          <div class="col-sm-6">
+            <label for="telefone" class="form-label">Telefone</label>
+            <input id="telefone" type="tel" class="form-control" formControlName="telefone" autocomplete="tel"
+                   placeholder="(12) 99999-9999" (blur)="formatar('telefone')" [class.is-invalid]="invalido('telefone')">
+            @if (invalido('telefone')) {
+              <div class="invalid-feedback d-block">
+                @if (tem('telefone', 'required')) { Informe o telefone. }
+                @else if (tem('telefone', 'telefone')) { Informe com DDD, ex.: (12) 99999-9999. }
+                @else if (erroApi('telefone')) { {{ erroApi('telefone') }} }
+              </div>
+            }
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset>
+        <legend>Acesso</legend>
+
+        <div class="mb-3">
+          <label for="email" class="form-label">E-mail</label>
+          <input id="email" type="email" class="form-control" formControlName="email"
+                 autocomplete="email" placeholder="contato@suaempresa.com" [class.is-invalid]="invalido('email')">
+          @if (invalido('email')) {
+            <div class="invalid-feedback d-block">
+              @if (tem('email', 'required')) { Informe o e-mail. }
+              @else if (tem('email', 'email')) { Informe um e-mail válido. }
+              @else if (tem('email', 'maxlength')) { O e-mail deve ter no máximo 120 caracteres. }
+              @else if (erroApi('email')) { {{ erroApi('email') }} }
+            </div>
+          }
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-sm-6">
+            <label for="senha" class="form-label">Senha</label>
+            <div class="campo-senha">
+              <input id="senha" [type]="mostrarSenha() ? 'text' : 'password'" class="form-control"
+                     formControlName="senha" autocomplete="new-password" [class.is-invalid]="invalido('senha')">
+              <button type="button" class="ver-senha" (click)="mostrarSenha.set(!mostrarSenha())"
+                      [attr.aria-label]="mostrarSenha() ? 'Esconder senha' : 'Mostrar senha'">
+                <i class="bi" [class.bi-eye]="!mostrarSenha()" [class.bi-eye-slash]="mostrarSenha()"></i>
+              </button>
+            </div>
+            @if (invalido('senha')) {
+              <div class="invalid-feedback d-block">
+                @if (tem('senha', 'required')) { Informe a senha. }
+                @else if (tem('senha', 'minlength')) { Pelo menos 6 caracteres. }
+                @else if (tem('senha', 'maxlength')) { No máximo 60 caracteres. }
+                @else if (erroApi('senha')) { {{ erroApi('senha') }} }
+              </div>
+            } @else {
+              <div class="form-text">Pelo menos 6 caracteres.</div>
+            }
+          </div>
+          <div class="col-sm-6">
+            <label for="confirmacao" class="form-label">Confirme a senha</label>
+            <input id="confirmacao" [type]="mostrarSenha() ? 'text' : 'password'" class="form-control"
+                   formControlName="confirmacao" autocomplete="new-password" [class.is-invalid]="invalido('confirmacao')">
+            @if (invalido('confirmacao')) {
+              <div class="invalid-feedback d-block">
+                @if (tem('confirmacao', 'required')) { Repita a senha. }
+                @else if (tem('confirmacao', 'diferente')) { As senhas não são iguais. }
+              </div>
+            }
+          </div>
+        </div>
+      </fieldset>
+
+      <button type="submit" class="btn btn-primary w-100" [disabled]="enviando()">
+        @if (enviando()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Cadastrando…
+        } @else {
+          Cadastrar empresa
+        }
+      </button>
+
+      <p class="rodape mb-0">
+        Já cadastrou? <a routerLink="/login" [queryParams]="{ tipo: 'empresa' }">Entrar como empresa</a>
+      </p>
+    </form>
+  </section>
+</div>

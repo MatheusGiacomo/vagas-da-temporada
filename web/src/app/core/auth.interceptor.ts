@@ -32,7 +32,8 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     catchError((erro: unknown) => {
       if (erro instanceof HttpErrorResponse) {
         registrar(req.method, req.url, erro.status, inicio, erro.error?.mensagem);
-        if (erro.status === 401 && !ehRotaDeAuth) {
+        // só desloga se havia sessão: visitante sem token não tem o que "expirar"
+        if (erro.status === 401 && !ehRotaDeAuth && token) {
           auth.logout('expirou');
         }
       }

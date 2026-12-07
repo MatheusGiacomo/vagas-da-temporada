@@ -1,12 +1,17 @@
 <div class="tela-auth">
   <app-painel-temporada
     titulo="Crie sua conta e encontre trabalho na alta temporada."
-    texto="Com a conta você pesquisa vagas por cargo e segmento, e as empresas publicam as vagas delas." />
+    texto="Com a conta você se candidata às vagas e acompanha a resposta de cada empresa." />
 
   <section class="tela-auth-form">
     <form class="form-auth" [formGroup]="form" (ngSubmit)="criarConta()" novalidate>
       <h2>Criar conta</h2>
       <p class="intro">Leva menos de um minuto.</p>
+
+      <nav class="abas-perfil" aria-label="Tipo de conta">
+        <a class="ativa" routerLink="/cadastro" aria-current="page"><i class="bi bi-person" aria-hidden="true"></i>Procuro vaga</a>
+        <a routerLink="/cadastro/empresa"><i class="bi bi-shop" aria-hidden="true"></i>Sou empresa</a>
+      </nav>
 
       @if (erro(); as mensagem) {
         <div class="alerta alerta-erro" role="alert">
@@ -89,7 +94,7 @@
       </button>
 
       <p class="rodape mb-0">
-        Já tem conta? <a routerLink="/login">Entrar</a>
+        Já tem conta? <a routerLink="/login" [queryParams]="voltar() ? { voltar: voltar() } : {}">Entrar</a>
       </p>
     </form>
   </section>

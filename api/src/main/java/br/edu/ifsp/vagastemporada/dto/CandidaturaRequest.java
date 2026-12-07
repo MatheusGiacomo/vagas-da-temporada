@@ -1,0 +1,17 @@
+package br.edu.ifsp.vagastemporada.dto;
+
+import br.edu.ifsp.vagastemporada.util.Documentos;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
+
+public record CandidaturaRequest(
+
+        @NotBlank(message = "Informe um telefone para a empresa falar com você.")
+        @Pattern(regexp = Documentos.REGEX_TELEFONE, message = "Informe o telefone com DDD, ex.: (12) 99999-9999.")
+        String telefone,
+
+        @Size(max = 500, message = "A mensagem deve ter no máximo 500 caracteres.")
+        String mensagem
+) {
+}

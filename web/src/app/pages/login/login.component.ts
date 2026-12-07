@@ -1,9 +1,11 @@
-import { Component, OnInit, inject, input, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/auth.service';
 import { aplicarErrosDeCampo, lerErroApi } from '../../core/erro-api';
 import { PainelTemporadaComponent } from '../../shared/painel-temporada/painel-temporada.component';
+
+type Tipo = 'candidato' | 'empresa';
 
 @Component({
   selector: 'app-login',
@@ -20,6 +22,11 @@ export class LoginComponent implements OnInit {
   readonly cadastro = input<string>();
   readonly motivo = input<string>();
   readonly voltar = input<string>();
+  readonly tipo = input<string>();
+
+  /** Opção escolhida: "Procuro vaga" ou "Sou empresa". */
+  protected readonly tipoEscolhido = signal<Tipo>('candidato');
+  protected readonly ehEmpresa = computed(() => this.tipoEscolhido() === 'empresa');
 
   protected readonly enviando = signal(false);
   protected readonly erro = signal<string | null>(null);
@@ -33,6 +40,12 @@ export class LoginComponent implements OnInit {
   ngOnInit(): void {
     const email = this.email();
     if (email) this.form.controls.email.setValue(email);
+    if (this.tipo() === 'empresa') this.tipoEscolhido.set('empresa');
+  }
+
+  escolher(tipo: Tipo): void {
+    this.tipoEscolhido.set(tipo);
+    this.erro.set(null);
   }
 
   invalido(campo: 'email' | 'senha'): boolean {
@@ -48,10 +61,13 @@ export class LoginComponent implements OnInit {
     }
 
     this.enviando.set(true);
-    this.auth.login(this.form.getRawValue()).subscribe({
+    const perfil = this.ehEmpresa() ? 'EMPRESA' : 'CANDIDATO';
+    this.auth.login({ ...this.form.getRawValue(), perfil }).subscribe({
       next: () => {
         const destino = this.voltar();
-        this.router.navigateByUrl(destino && destino.startsWith('/') ? destino : '/inicio');
+        // só aceita caminhos internos ("/vagas/3"), nunca "//site-externo.com"
+        const seguro = destino && destino.startsWith('/') && !destino.startsWith('//');
+        this.router.navigateByUrl(seguro ? destino : this.auth.rotaInicial());
       },
       error: (e) => {
         const erro = lerErroApi(e);

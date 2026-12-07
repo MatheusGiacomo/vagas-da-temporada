@@ -1,0 +1,64 @@
+<div class="container-xl pagina pagina-estreita">
+  <header class="cabecalho-pagina">
+    <h1>Vagas da temporada</h1>
+    <p>Todas as vagas abertas em Campos do Jordão. As encerradas saem da lista sozinhas na data limite.</p>
+  </header>
+
+  <form class="filtros" role="search" (ngSubmit)="pesquisar()">
+    <div class="filtro-cargo">
+      <label for="cargo" class="visually-hidden">Cargo</label>
+      <i class="bi bi-search" aria-hidden="true"></i>
+      <input id="cargo" name="cargo" type="search" class="form-control" [(ngModel)]="campoCargo"
+             placeholder="Cargo, ex.: garçom, recepcionista" autocomplete="off">
+    </div>
+    <button type="submit" class="btn btn-primary">Pesquisar</button>
+  </form>
+
+  <div class="segmentos" role="group" aria-label="Filtrar por segmento">
+    <button type="button" class="segmento" [class.ativo]="!campoSegmento" [attr.aria-pressed]="!campoSegmento"
+            (click)="escolherSegmento('')">Todos</button>
+    @for (s of segmentos; track s.valor) {
+      <button type="button" class="segmento" [class.ativo]="campoSegmento === s.valor"
+              [attr.aria-pressed]="campoSegmento === s.valor" (click)="escolherSegmento(s.valor)">
+        {{ s.rotulo }}
+      </button>
+    }
+  </div>
+
+  <section aria-live="polite" aria-labelledby="resultado">
+    @if (vagas(); as lista) {
+      <div class="lista-topo">
+        <h2 id="resultado">
+          {{ lista.length }} {{ lista.length === 1 ? 'vaga aberta' : 'vagas abertas' }}
+          @if (temFiltro()) { <span>para {{ descricaoFiltro() }}</span> }
+        </h2>
+        @if (temFiltro()) {
+          <a routerLink="/vagas">Limpar filtros</a>
+        }
+      </div>
+
+      @if (erro(); as mensagem) {
+        <div class="alerta alerta-erro" role="alert">
+          <i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ mensagem }}</span>
+        </div>
+      } @else if (lista.length === 0) {
+        <div class="vazio">
+          <p class="vazio-titulo">Nenhuma vaga encontrada.</p>
+          @if (temFiltro()) {
+            <p>Tente um cargo mais curto (ex.: "garç" em vez de "garçonete") ou veja todos os segmentos.</p>
+          } @else {
+            <p>Ainda não há vagas abertas. As empresas costumam publicar a partir de maio.</p>
+          }
+        </div>
+      } @else {
+        <div class="lista">
+          @for (v of lista; track v.id) {
+            <app-vaga-linha [vaga]="v" [candidatado]="candidatadas().has(v.id)" />
+          }
+        </div>
+      }
+    } @else {
+      <p class="carregando"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Carregando vagas…</p>
+    }
+  </section>
+</div>

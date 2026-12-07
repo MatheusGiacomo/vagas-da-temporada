@@ -43,7 +43,11 @@ public class SecurityConfig {
                 .sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.POST, "/api/auth/cadastro", "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/api/auth/cadastro", "/api/auth/cadastro/empresa",
+                                "/api/auth/login").permitAll()
+                        // pesquisa, resumo e detalhe de vaga sao publicos ("*" e um segmento so:
+                        // /api/vagas/1/candidaturas continua exigindo login)
+                        .requestMatchers(HttpMethod.GET, "/api/vagas", "/api/vagas/*").permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated()
                 )
@@ -82,7 +86,7 @@ public class SecurityConfig {
     public CorsConfigurationSource corsConfigurationSource(@Value("${api.cors.origem}") String origem) {
         CorsConfiguration cors = new CorsConfiguration();
         cors.setAllowedOrigins(List.of(origem));
-        cors.setAllowedMethods(List.of("GET", "POST", "PUT", "DELETE", "OPTIONS"));
+        cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
         cors.setExposedHeaders(List.of("Location"));
 

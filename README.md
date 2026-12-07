@@ -8,19 +8,22 @@ Projeto Final de **Desenvolvimento Web 2 (CJOWEB2)** do IFSP, Campus Campos do J
 
 **Economia regional.** Em Campos do Jordão, hotéis, restaurantes e lojas contratam muitos trabalhadores temporários na alta temporada. Só que as vagas ficam espalhadas em grupos de WhatsApp e redes sociais, e os moradores, principalmente os jovens que buscam o primeiro emprego, têm dificuldade para encontrá-las. O **Vagas da Temporada** reúne essas vagas em um só lugar, com pesquisa por cargo e segmento.
 
-## Entidades e relacionamento (planejado)
+## Entidades e relacionamento
 
-- **Empresa**: nome, CNPJ, segmento, bairro e telefone.
+- **Usuario**: conta de acesso (e-mail e senha BCrypt) com o perfil `ADMIN`, `CANDIDATO` ou `EMPRESA`.
+- **Empresa**: nome, CNPJ, segmento, bairro e telefone. `@OneToOne` com o `Usuario` de perfil EMPRESA.
 - **Vaga** (entidade principal): cargo, descrição, tipo de contrato, salário, quantidade e data limite.
+- **Candidatura**: o candidato, a vaga, um telefone de contato, uma mensagem opcional e a situação (`EM_ANALISE`, `APROVADA`, `RECUSADA`).
 - `Vaga` → `@ManyToOne` → `Empresa`: uma empresa tem várias vagas e cada vaga pertence a uma empresa. O dono dos dados vem do token JWT.
+- `Candidatura` → `@ManyToOne` → `Vaga` e → `Usuario`. O par (vaga, candidato) é único no banco: cada pessoa se candidata uma vez a cada vaga.
 
-**Regra de negócio com exceção customizada:** quando a data limite de uma vaga passa, ela fica encerrada e não pode mais ser editada. Uma tentativa de edição lança `VagaEncerradaException`, que o `@ControllerAdvice` trata com status 422 e mensagem em português.
+**Regra de negócio com exceção customizada:** quando a data limite de uma vaga passa, ela fica encerrada: sai da pesquisa, não pode mais ser editada e não recebe candidaturas. Uma tentativa de edição ou de candidatura lança `VagaEncerradaException`, que o `@ControllerAdvice` trata com status 422 e mensagem em português.
 
 **Tópico de pesquisa:** upload de arquivo, para enviar o logotipo da empresa e exibi-lo na listagem de vagas.
 
 ---
 
-## O que já está pronto (aula de 01/12)
+## O que já está pronto
 
 ### API (`/api`, Spring Boot 3.5 + Java 21)
 
@@ -30,31 +33,52 @@ Projeto Final de **Desenvolvimento Web 2 (CJOWEB2)** do IFSP, Campus Campos do J
 | Login com **JWT** (jjwt, HMAC-SHA256, validade de 2 h) | `security/TokenService`, `service/AuthService` |
 | Senha com **BCrypt** | `SecurityConfig.passwordEncoder()`, `UsuarioService` |
 | Filtro que lê `Authorization: Bearer` | `security/JwtAuthFilter` |
-| `@PreAuthorize` (rota só para ADMIN) | `UsuarioController.listar()` |
-| Dono dos dados vindo do token | `@AuthenticationPrincipal` em `/api/usuarios/me` |
+| `@PreAuthorize` por perfil (ADMIN, EMPRESA, CANDIDATO) | `UsuarioController`, `VagaController`, `EmpresaController`, `CandidaturaController` |
+| Dono dos dados vindo do token | `@AuthenticationPrincipal` nos controllers; `VagaService.buscarDaEmpresa` confere se a vaga é da empresa logada |
 | Camada de serviço e `@ControllerAdvice` com erros em JSON | `service/`, `exception/GlobalExceptionHandler` |
-| MySQL + migração Flyway | `resources/db/migration/V1__criar_tabela_usuario.sql` |
+| MySQL + migrações Flyway | `resources/db/migration/V1__...sql` (usuário) e `V2__...sql` (empresa, vaga, candidatura) |
+| Exceção de regra de negócio (422) | `exception/VagaEncerradaException`, `VagaService.atualizar`, `CandidaturaService.candidatar` |
 | CORS liberado para o Angular (`localhost:4200`) | `SecurityConfig.corsConfigurationSource()` |
 
 **Rotas**
 
 | Método | Rota | Acesso | Resposta |
 |---|---|---|---|
-| POST | `/api/auth/cadastro` | pública | 201 + usuário, 400 (campos inválidos), 409 (e-mail repetido) |
-| POST | `/api/auth/login` | pública | 200 + token, 401 (e-mail ou senha incorretos) |
+| POST | `/api/auth/cadastro` | pública | 201 + candidato, 400 (campos inválidos), 409 (e-mail repetido) |
+| POST | `/api/auth/cadastro/empresa` | pública | 201 + empresa, 400 (CNPJ/telefone inválidos), 409 (e-mail ou CNPJ repetido) |
+| POST | `/api/auth/login` | pública | 200 + token, 401 (e-mail ou senha incorretos), 403 (entrou pela opção errada: candidato x empresa) |
 | GET | `/api/usuarios/me` | logado | 200 + dados do usuário do token, 401 sem token |
-| GET | `/api/usuarios` | só ADMIN | 200 + lista, 403 para usuário comum |
+| GET | `/api/usuarios` | só ADMIN | 200 + lista, 403 para os outros perfis |
+| GET | `/api/vagas?cargo=&segmento=` | pública | 200 + vagas abertas (filtros opcionais), 400 (segmento inválido) |
+| GET | `/api/vagas/resumo` | pública | 200 + total de vagas abertas, postos e empresas |
+| GET | `/api/vagas/{id}` | pública | 200 ou 404 |
+| POST | `/api/vagas` | EMPRESA | 201 + Location, 400 |
+| PUT | `/api/vagas/{id}` | EMPRESA dona | 200, 400, 404 (não existe ou é de outra empresa), **422 (vaga encerrada)** |
+| DELETE | `/api/vagas/{id}` | EMPRESA dona | 204 (apaga as candidaturas junto), 404 |
+| GET | `/api/vagas/{id}/candidaturas` | EMPRESA dona | 200 + candidatos com contato, 404 |
+| POST | `/api/vagas/{id}/candidaturas` | CANDIDATO | 201, 400, 404, 409 (já se candidatou), **422 (vaga encerrada)** |
+| GET | `/api/empresas/minha` | EMPRESA | 200 + dados da empresa |
+| GET | `/api/empresas/minha/vagas` | EMPRESA | 200 + vagas abertas e encerradas, com o total de candidaturas |
+| GET | `/api/candidaturas/minhas` | CANDIDATO | 200 + candidaturas com a vaga |
+| PATCH | `/api/candidaturas/{id}/status` | EMPRESA dona | 200 (aprova/recusa), 404 |
+| DELETE | `/api/candidaturas/{id}` | CANDIDATO dono | 204 (desiste), 404 |
+
+Perfil errado numa rota com `@PreAuthorize` responde 403; sem token, 401. Um registro de outro dono responde 404, para não revelar que ele existe.
 
 O arquivo `api/requisicoes.http` tem todas essas requisições prontas para testar no VS Code (extensão REST Client) ou no IntelliJ.
 
 ### Front-end (`/web`, Angular 20 + Bootstrap 5)
 
-- **Cadastro**: validação por campo e mensagens da API embaixo do campo certo (ex.: e-mail já cadastrado).
-- **Login**: guarda o token no `localStorage`.
+- **Página inicial** (pública): busca por cargo e segmento, vagas mais recentes, "como funciona" para candidatos e para empresas e o calendário da temporada.
+- **Vagas** (pública): pesquisa com os filtros na URL (`/vagas?cargo=garçom&segmento=GASTRONOMIA`), e o detalhe de cada vaga com o botão de candidatura.
+- **Cadastro** de candidato e de empresa (CNPJ conferido também no navegador), com as mensagens da API embaixo do campo certo.
+- **Login** com duas opções, "Procuro vaga" e "Sou empresa". Guarda o token no `localStorage` e leva cada perfil para a sua página.
+- **Candidato**: candidata-se pela página da vaga (telefone e mensagem) e acompanha a situação em **Minhas candidaturas**, onde também pode desistir.
+- **Empresa**: em **Minhas vagas** vê as vagas abertas e encerradas e quantas pessoas se candidataram; publica, edita e exclui vagas; abre a lista de candidatos (com link para WhatsApp e e-mail) e aprova ou recusa cada um.
+- **Admin**: lista de usuários.
 - **Interceptor** (`core/auth.interceptor.ts`): envia o token em toda requisição e, se receber 401, desloga e volta para o login.
-- **Guardas de rota** (`core/auth.guard.ts`): `/inicio` só abre para quem está logado, e `/login` e `/cadastro` mandam quem já está logado para o início.
-- **Barra de navegação**: muda quando o usuário está logado (nome, selo de admin e botão Sair).
-- **Início**: mostra nome, e-mail e perfil de quem está logado. O admin também vê a lista de usuários.
+- **Guardas de rota** (`core/auth.guard.ts`): `perfilGuard` deixa cada área só para o perfil certo (ex.: `/empresa` só para EMPRESA), e `/login` e `/cadastro` mandam quem já está logado para a sua página.
+- **Barra de navegação**: visitante vê "Entrar" e "Criar conta"; logado vê os links do seu perfil, o nome e o botão Sair.
 
 ### Logs das requisições
 
@@ -145,12 +169,14 @@ Eles são criados automaticamente na primeira vez que a API sobe (`config/DadosI
 | E-mail | Senha | Perfil |
 |---|---|---|
 | `admin@vagas.com` | `admin123` | ADMIN (vê a lista de usuários) |
-| `pousada@vagas.com` | `pousada123` | USUARIO |
+| `candidato@vagas.com` | `candidato123` | CANDIDATO (já tem uma candidatura) |
+| `pousada@vagas.com` | `pousada123` | EMPRESA: Pousada Vale Verde (tem uma vaga encerrada, para testar o 422) |
+| `restaurante@vagas.com` | `restaurante123` | EMPRESA: Fondue da Serra |
+| `chocolataria@vagas.com` | `chocolate123` | EMPRESA: Chocolates Araucária |
+
+As vagas de exemplo são criadas com datas limite contadas a partir do dia em que a API sobe pela primeira vez. Para recriar tudo do zero: `docker compose down -v`.
 
 ## Próximos passos
 
-1. Migração `V2` com as tabelas `empresa` e `vaga`, e as entidades com o `@ManyToOne`.
-2. CRUD de Vaga (GET/POST/PUT/DELETE com 201/204/404) e pesquisa por cargo e segmento.
-3. `VagaEncerradaException` (422) no `GlobalExceptionHandler`.
-4. Telas de pesquisa e cadastro de vaga no Angular.
-5. Upload do logotipo da empresa (tópico de pesquisa).
+1. Upload do logotipo da empresa (tópico de pesquisa), exibido na listagem de vagas.
+2. Tela para a empresa editar os próprios dados.

@@ -1,0 +1,130 @@
+<div class="container-xl pagina">
+  <a class="voltar" routerLink="/vagas"><i class="bi bi-arrow-left" aria-hidden="true"></i>Todas as vagas</a>
+
+  @if (erroCarregar(); as mensagem) {
+    <div class="vazio">
+      <p class="vazio-titulo">{{ mensagem }}</p>
+      <p>Ela pode ter sido removida pela empresa. Veja as outras vagas abertas.</p>
+      <a class="btn btn-primary" routerLink="/vagas">Ver vagas abertas</a>
+    </div>
+  } @else if (vaga(); as v) {
+    <div class="grade">
+      <article class="conteudo">
+        <p class="empresa">
+          <i class="bi bi-shop" aria-hidden="true"></i>{{ v.empresa.nome }}, {{ v.empresa.bairro }}
+        </p>
+        <h1>{{ v.cargo }}</h1>
+        <p class="etiquetas">
+          <span class="etiqueta">{{ rotuloSegmento(v.empresa.segmento) }}</span>
+          <span class="etiqueta">{{ rotuloContrato(v.tipoContrato) }}</span>
+          @if (v.encerrada) {
+            <span class="selo selo-encerrada">Encerrada</span>
+          }
+        </p>
+
+        <h2>Sobre a vaga</h2>
+        <p class="descricao">{{ v.descricao }}</p>
+        <p class="publicada">Publicada em {{ v.criadaEm | date: "d 'de' MMMM 'de' y" }}</p>
+      </article>
+
+      <aside class="painel" aria-label="Resumo e candidatura">
+        <p class="salario">
+          {{ v.salario | currency: 'BRL' : 'symbol' : '1.0-2' }}
+          <span>{{ periodoSalario(v.tipoContrato) }}</span>
+        </p>
+        <dl class="fatos">
+          <div>
+            <dt>Contrato</dt>
+            <dd>{{ rotuloContrato(v.tipoContrato) }}</dd>
+          </div>
+          <div>
+            <dt>Pessoas</dt>
+            <dd>{{ v.quantidade }} {{ v.quantidade === 1 ? 'vaga' : 'vagas' }}</dd>
+          </div>
+          <div>
+            <dt>Prazo</dt>
+            <dd>até {{ v.dataLimite | date: 'dd/MM/yyyy' }}</dd>
+          </div>
+        </dl>
+        <p class="prazo" [class.encerrado]="v.encerrada"><i class="bi bi-calendar-event" aria-hidden="true"></i>{{ prazo() }}</p>
+
+        <div class="acao">
+          @if (ehDona()) {
+            <p class="nota">Esta vaga é da sua empresa.</p>
+            <a class="btn btn-primary w-100" [routerLink]="['/empresa/vagas', v.id, 'candidatos']">Ver candidatos</a>
+            @if (!v.encerrada) {
+              <a class="btn btn-outline-primary w-100 mt-2" [routerLink]="['/empresa/vagas', v.id, 'editar']">Editar vaga</a>
+            }
+          } @else if (candidatura(); as c) {
+            <div class="enviada" role="status">
+              @if (acabouDeEnviar()) {
+                <p class="enviada-titulo"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Candidatura enviada</p>
+                <p>A empresa vai ver seu contato. Acompanhe a resposta em Minhas candidaturas.</p>
+              } @else {
+                <p class="enviada-titulo"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Você se candidatou</p>
+                <p>Em {{ c.criadaEm | date: 'dd/MM/yyyy' }}.</p>
+              }
+              <p class="situacao">Situação: <span class="selo" [class]="'selo selo-' + c.status">{{ rotuloStatus(c.status) }}</span></p>
+            </div>
+            <a class="btn btn-outline-primary w-100" routerLink="/minhas-candidaturas">Minhas candidaturas</a>
+          } @else if (v.encerrada) {
+            <p class="nota">As inscrições terminaram. Veja outras vagas parecidas na pesquisa.</p>
+            <a class="btn btn-outline-primary w-100" routerLink="/vagas">Ver vagas abertas</a>
+          } @else if (auth.ehCandidato()) {
+            <form [formGroup]="form" (ngSubmit)="candidatar()" novalidate>
+              <h2 class="form-titulo">Candidatar-se</h2>
+
+              @if (erroEnvio(); as mensagem) {
+                <div class="alerta alerta-erro" role="alert">
+                  <i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ mensagem }}</span>
+                </div>
+              }
+
+              <div class="mb-3">
+                <label for="telefone" class="form-label">Telefone ou WhatsApp</label>
+                <input id="telefone" type="tel" class="form-control" formControlName="telefone"
+                       autocomplete="tel" placeholder="(12) 99999-9999" [class.is-invalid]="invalido('telefone')">
+                @if (invalido('telefone')) {
+                  <div class="invalid-feedback d-block">
+                    @if (form.controls.telefone.hasError('required')) { Informe um telefone para a empresa falar com você. }
+                    @else if (form.controls.telefone.hasError('telefone')) { Informe o telefone com DDD, ex.: (12) 99999-9999. }
+                    @else if (form.controls.telefone.hasError('api')) { {{ form.controls.telefone.getError('api') }} }
+                  </div>
+                }
+              </div>
+
+              <div class="mb-3">
+                <label for="mensagem" class="form-label">Mensagem <span class="opcional">(opcional)</span></label>
+                <textarea id="mensagem" class="form-control" rows="4" formControlName="mensagem"
+                          placeholder="Conte sua experiência ou sua disponibilidade de horário."
+                          [class.is-invalid]="invalido('mensagem')"></textarea>
+                <div class="form-text text-end">{{ form.controls.mensagem.value.length }}/500</div>
+                @if (invalido('mensagem')) {
+                  <div class="invalid-feedback d-block">A mensagem deve ter no máximo 500 caracteres.</div>
+                }
+              </div>
+
+              <button type="submit" class="btn btn-primary w-100" [disabled]="enviando()">
+                @if (enviando()) {
+                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Enviando…
+                } @else {
+                  Enviar candidatura
+                }
+              </button>
+            </form>
+          } @else if (auth.logado()) {
+            <p class="nota">Só contas de candidato podem se candidatar. Saia e entre com uma conta de candidato.</p>
+          } @else {
+            <p class="nota">Entre com sua conta de candidato para se candidatar. Leva menos de um minuto.</p>
+            <a class="btn btn-primary w-100" routerLink="/login"
+               [queryParams]="{ tipo: 'candidato', voltar: '/vagas/' + v.id }">Entrar para se candidatar</a>
+            <a class="btn btn-outline-primary w-100 mt-2" routerLink="/cadastro"
+               [queryParams]="{ voltar: '/vagas/' + v.id }">Criar conta</a>
+          }
+        </div>
+      </aside>
+    </div>
+  } @else {
+    <p class="carregando"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Carregando vaga…</p>
+  }
+</div>

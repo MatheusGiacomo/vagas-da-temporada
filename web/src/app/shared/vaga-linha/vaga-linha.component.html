@@ -1,0 +1,24 @@
+<a class="linha" [routerLink]="['/vagas', vaga().id]">
+  <div class="principal">
+    <h3 class="cargo">{{ vaga().cargo }}</h3>
+    <p class="empresa">{{ vaga().empresa.nome }}, {{ vaga().empresa.bairro }}</p>
+    <p class="detalhes">
+      <span class="segmento">{{ segmento() }}</span>
+      <span class="prazo" [class.urgente]="urgente()">
+        <i class="bi bi-calendar-event" aria-hidden="true"></i>{{ prazo() }}
+      </span>
+      @if (candidatado()) {
+        <span class="candidatado"><i class="bi bi-check2-circle" aria-hidden="true"></i>Você se candidatou</span>
+      }
+    </p>
+  </div>
+  <div class="valores">
+    <p class="salario">
+      {{ vaga().salario | currency: 'BRL' : 'symbol' : '1.0-2' }}
+      <span>{{ periodo() }}</span>
+    </p>
+    <p class="contrato">
+      {{ contrato() }}, {{ vaga().quantidade }} {{ vaga().quantidade === 1 ? 'vaga' : 'vagas' }}
+    </p>
+  </div>
+</a>

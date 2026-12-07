@@ -3,10 +3,11 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 import { API_URL } from './api.config';
-import { CadastroRequest, LoginRequest, TokenResponse, Usuario } from './models';
+import { CadastroEmpresaRequest, CadastroRequest, LoginRequest, Perfil, TokenResponse, Usuario } from './models';
 
 const CHAVE_TOKEN = 'vt_token';
 const CHAVE_USUARIO = 'vt_usuario';
+const PERFIS: Perfil[] = ['ADMIN', 'CANDIDATO', 'EMPRESA'];
 
 @Injectable({ providedIn: 'root' })
 export class AuthService {
@@ -19,16 +20,37 @@ export class AuthService {
   readonly token = this._token.asReadonly();
   readonly usuario = this._usuario.asReadonly();
 
-  /** Logado = tem token e ele ainda não expirou. */
+  /** Logado = tem token, ele ainda não expirou e o usuário salvo tem um perfil conhecido. */
   readonly logado = computed(() => {
     const token = this._token();
-    return !!token && !tokenExpirado(token);
+    return !!token && !tokenExpirado(token) && !!this._usuario();
   });
 
-  readonly ehAdmin = computed(() => this._usuario()?.perfil === 'ADMIN');
+  readonly perfil = computed<Perfil | null>(() => (this.logado() ? (this._usuario()?.perfil ?? null) : null));
+  readonly ehAdmin = computed(() => this.perfil() === 'ADMIN');
+  readonly ehEmpresa = computed(() => this.perfil() === 'EMPRESA');
+  readonly ehCandidato = computed(() => this.perfil() === 'CANDIDATO');
 
-  cadastrar(dados: CadastroRequest): Observable<Usuario> {
+  /** Para onde cada perfil vai depois de entrar (e ao clicar em "Meu painel"). */
+  rotaInicial(): string {
+    switch (this.perfil()) {
+      case 'EMPRESA':
+        return '/empresa';
+      case 'CANDIDATO':
+        return '/minhas-candidaturas';
+      case 'ADMIN':
+        return '/admin';
+      default:
+        return '/login';
+    }
+  }
+
+  cadastrarCandidato(dados: CadastroRequest): Observable<Usuario> {
     return this.http.post<Usuario>(`${API_URL}/auth/cadastro`, dados);
+  }
+
+  cadastrarEmpresa(dados: CadastroEmpresaRequest): Observable<Usuario> {
+    return this.http.post<Usuario>(`${API_URL}/auth/cadastro/empresa`, dados);
   }
 
   login(dados: LoginRequest): Observable<TokenResponse> {
@@ -56,19 +78,26 @@ export class AuthService {
     return this.http.get<Usuario[]>(`${API_URL}/usuarios`);
   }
 
+  /** "Sair" volta para a página inicial; sessão vencida vai para o login com aviso. */
   logout(motivo?: 'expirou'): void {
     localStorage.removeItem(CHAVE_TOKEN);
     localStorage.removeItem(CHAVE_USUARIO);
     this._token.set(null);
     this._usuario.set(null);
-    this.router.navigate(['/login'], motivo ? { queryParams: { motivo } } : {});
+    if (motivo) {
+      this.router.navigate(['/login'], { queryParams: { motivo } });
+    } else {
+      this.router.navigate(['/']);
+    }
   }
 }
 
+/** Lê o usuário salvo. Um perfil antigo (ex.: "USUARIO", de antes da V2) obriga a entrar de novo. */
 function lerUsuarioSalvo(): Usuario | null {
   try {
     const json = localStorage.getItem(CHAVE_USUARIO);
-    return json ? (JSON.parse(json) as Usuario) : null;
+    const usuario = json ? (JSON.parse(json) as Usuario) : null;
+    return usuario && PERFIS.includes(usuario.perfil) ? usuario : null;
   } catch {
     return null;
   }

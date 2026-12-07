@@ -1,6 +1,8 @@
+<a class="pular" href="#conteudo">Pular para o conteúdo</a>
+
 <nav class="navbar navbar-expand-md barra" aria-label="Navegação principal">
   <div class="container-xl">
-    <a class="navbar-brand marca" [routerLink]="auth.logado() ? '/inicio' : '/login'" (click)="fecharMenu()">
+    <a class="navbar-brand marca" routerLink="/" (click)="fecharMenu()">
       <svg class="marca-icone" viewBox="0 0 32 32" aria-hidden="true">
         <path d="M16 7v19" />
         <path d="M7 13c3-2.5 6-3 9-3s6 .5 9 3M9.5 18c2.3-1.8 4.3-2.3 6.5-2.3s4.2.5 6.5 2.3" />
@@ -14,18 +16,47 @@
     </button>
 
     <div class="collapse navbar-collapse" id="menu-principal" [class.show]="menuAberto()">
-      @if (auth.logado()) {
-        <ul class="navbar-nav me-auto">
+      <ul class="navbar-nav me-auto">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/vagas" routerLinkActive="ativo" (click)="fecharMenu()">Vagas</a>
+        </li>
+        @if (auth.ehCandidato()) {
           <li class="nav-item">
-            <a class="nav-link" routerLink="/inicio" routerLinkActive="ativo" (click)="fecharMenu()">Início</a>
+            <a class="nav-link" routerLink="/minhas-candidaturas" routerLinkActive="ativo" (click)="fecharMenu()">Minhas candidaturas</a>
           </li>
-        </ul>
+        }
+        @if (auth.ehEmpresa()) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/empresa" routerLinkActive="ativo"
+               [routerLinkActiveOptions]="{ exact: true }" (click)="fecharMenu()">Minhas vagas</a>
+          </li>
+        }
+        @if (auth.ehAdmin()) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/admin" routerLinkActive="ativo" (click)="fecharMenu()">Usuários</a>
+          </li>
+        }
+        @if (!auth.logado()) {
+          <li class="nav-item">
+            <a class="nav-link" routerLink="/cadastro/empresa" routerLinkActive="ativo" (click)="fecharMenu()">Para empresas</a>
+          </li>
+        }
+      </ul>
+
+      @if (auth.logado()) {
         <div class="d-md-flex align-items-center gap-3 pb-3 pb-md-0">
+          @if (auth.ehEmpresa()) {
+            <a class="btn btn-sm btn-light publicar" routerLink="/empresa/vagas/nova" (click)="fecharMenu()">
+              <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Publicar vaga
+            </a>
+          }
           <span class="usuario">
-            <i class="bi bi-person-circle" aria-hidden="true"></i>
+            <i class="bi" [class.bi-shop]="auth.ehEmpresa()" [class.bi-person-circle]="!auth.ehEmpresa()" aria-hidden="true"></i>
             {{ auth.usuario()?.nome }}
             @if (auth.ehAdmin()) {
-              <span class="selo-admin">admin</span>
+              <span class="selo-perfil">admin</span>
+            } @else if (auth.ehEmpresa()) {
+              <span class="selo-perfil">empresa</span>
             }
           </span>
           <button type="button" class="btn btn-sm btn-outline-light sair" (click)="sair()">
@@ -33,8 +64,10 @@
           </button>
         </div>
       } @else {
-        <div class="ms-auto d-md-flex align-items-center gap-2 pb-3 pb-md-0">
-          <a class="nav-link d-inline-block" routerLink="/login" routerLinkActive="ativo" (click)="fecharMenu()">Entrar</a>
+        <div class="d-md-flex align-items-center gap-2 pb-3 pb-md-0">
+          <a class="btn btn-sm btn-outline-light entrar" routerLink="/login" (click)="fecharMenu()">
+            <i class="bi bi-box-arrow-in-right me-1" aria-hidden="true"></i>Entrar
+          </a>
           <a class="btn btn-sm btn-light criar" routerLink="/cadastro" (click)="fecharMenu()">Criar conta</a>
         </div>
       }
@@ -42,6 +75,20 @@
   </div>
 </nav>
 
-<main>
+<main id="conteudo" tabindex="-1">
   <router-outlet />
 </main>
+
+<footer class="rodape-site">
+  <div class="container-xl rodape-conteudo">
+    <p class="rodape-marca">Vagas da Temporada</p>
+    <p>
+      Vagas de trabalho temporário em Campos do Jordão. Projeto final de Desenvolvimento Web 2,
+      IFSP Campus Campos do Jordão, 2026.
+    </p>
+    <nav aria-label="Links do rodapé">
+      <a routerLink="/vagas">Vagas abertas</a>
+      <a routerLink="/cadastro/empresa">Cadastrar empresa</a>
+    </nav>
+  </div>
+</footer>

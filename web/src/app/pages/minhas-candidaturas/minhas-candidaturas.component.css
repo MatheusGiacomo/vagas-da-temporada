@@ -1,0 +1,59 @@
+.item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 15rem;
+  gap: 1rem 2rem;
+  padding: 1.25rem 1rem 1.25rem 1.1rem;
+  border-bottom: 1px solid var(--linha);
+  border-left: 4px solid transparent;
+}
+
+.status-APROVADA { border-left-color: #3f9e6a; background: #f3faf5; }
+.status-RECUSADA .item-info { opacity: 0.75; }
+
+h3 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0 0 0.1rem;
+}
+
+h3 a { color: var(--tinta); text-decoration: none; }
+h3 a:hover { color: var(--hortensia-escura); text-decoration: underline; }
+
+p { margin: 0; }
+
+.empresa { color: var(--tinta-suave); font-weight: 500; }
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.1rem;
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
+
+.item-lado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.4rem;
+  text-align: right;
+}
+
+.dica {
+  font-size: 0.88rem;
+  color: var(--tinta-suave);
+}
+
+.desistir {
+  --bs-btn-padding-x: 0;
+  --bs-btn-padding-y: 0.1rem;
+  color: #b3362f;
+  font-weight: 500;
+  font-size: 0.88rem;
+}
+
+@media (max-width: 767.98px) {
+  .item { grid-template-columns: 1fr; }
+  .item-lado { align-items: flex-start; text-align: left; }
+}

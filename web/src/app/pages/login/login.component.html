@@ -1,10 +1,27 @@
 <div class="tela-auth">
-  <app-painel-temporada />
+  @if (ehEmpresa()) {
+    <app-painel-temporada
+      titulo="Monte a equipe da temporada sem garimpar grupo de WhatsApp."
+      texto="Publique as vagas da sua empresa, receba as candidaturas num lugar só e responda a cada pessoa." />
+  } @else {
+    <app-painel-temporada />
+  }
 
   <section class="tela-auth-form">
     <form class="form-auth" [formGroup]="form" (ngSubmit)="entrar()" novalidate>
       <h2>Entrar</h2>
-      <p class="intro">Use o e-mail e a senha da sua conta.</p>
+      <p class="intro">
+        {{ ehEmpresa() ? 'Use o e-mail e a senha da conta da empresa.' : 'Use o e-mail e a senha da sua conta.' }}
+      </p>
+
+      <div class="abas-perfil" role="radiogroup" aria-label="Tipo de conta">
+        <input type="radio" id="tipo-candidato" name="tipo" value="candidato"
+               [checked]="!ehEmpresa()" (change)="escolher('candidato')">
+        <label for="tipo-candidato"><i class="bi bi-person" aria-hidden="true"></i>Procuro vaga</label>
+        <input type="radio" id="tipo-empresa" name="tipo" value="empresa"
+               [checked]="ehEmpresa()" (change)="escolher('empresa')">
+        <label for="tipo-empresa"><i class="bi bi-shop" aria-hidden="true"></i>Sou empresa</label>
+      </div>
 
       @if (cadastro() === 'ok') {
         <div class="alerta alerta-ok" role="status">
@@ -62,12 +79,17 @@
         @if (enviando()) {
           <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Entrando…
         } @else {
-          Entrar
+          {{ ehEmpresa() ? 'Entrar como empresa' : 'Entrar' }}
         }
       </button>
 
       <p class="rodape mb-0">
-        Ainda não tem conta? <a routerLink="/cadastro">Criar conta</a>
+        Ainda não tem conta?
+        @if (ehEmpresa()) {
+          <a routerLink="/cadastro/empresa">Cadastrar minha empresa</a>
+        } @else {
+          <a routerLink="/cadastro" [queryParams]="voltar() ? { voltar: voltar() } : {}">Criar conta</a>
+        }
       </p>
     </form>
   </section>

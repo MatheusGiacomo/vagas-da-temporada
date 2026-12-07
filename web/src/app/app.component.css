@@ -56,7 +56,7 @@
   margin-right: 0.5rem;
 }
 
-.selo-admin {
+.selo-perfil {
   font-size: 0.75rem;
   font-weight: 600;
   background: var(--hortensia-clara);
@@ -67,11 +67,75 @@
 
 .sair { --bs-btn-padding-y: 0.35rem; }
 
-.criar {
+.criar,
+.publicar {
   color: var(--pinheiro-escuro);
   --bs-btn-padding-y: 0.4rem;
 }
 
+.entrar { --bs-btn-padding-y: 0.4rem; }
+
+/* atalho de teclado: aparece só quando recebe foco */
+.pular {
+  position: absolute;
+  left: 1rem;
+  top: -3rem;
+  z-index: 10;
+  background: #fff;
+  color: var(--pinheiro);
+  padding: 0.5rem 1rem;
+  border-radius: 0 0 0.5rem 0.5rem;
+  font-weight: 600;
+}
+
+.pular:focus { top: 0; }
+
+:host {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+/* o conteúdo ocupa o espaço que sobra e o rodapé fica sempre no fim da tela */
+main {
+  display: block;
+  flex: 1 0 auto;
+}
+
+main:focus { outline: none; }
+
+.rodape-site {
+  background: var(--pinheiro-escuro);
+  color: rgba(232, 239, 234, 0.75);
+  padding: 2.25rem 0;
+  font-size: 0.92rem;
+}
+
+.rodape-conteudo {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.75rem 2.5rem;
+  align-items: baseline;
+}
+
+.rodape-site p { margin: 0; max-width: 60ch; }
+
+.rodape-marca {
+  font-family: var(--fonte-titulo);
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: var(--neblina);
+}
+
+.rodape-site nav {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.rodape-site a { color: var(--neblina); }
+
 @media (max-width: 767.98px) {
-  .usuario { margin: 0.5rem 0 0.75rem; }
+  .usuario { display: flex; margin: 0.5rem 0 0.75rem; }
+  .publicar { margin-top: 0.5rem; }
+  .rodape-conteudo { grid-template-columns: 1fr; }
 }

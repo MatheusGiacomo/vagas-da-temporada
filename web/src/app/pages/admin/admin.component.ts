@@ -1,34 +1,44 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, computed, inject, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { AuthService } from '../../core/auth.service';
 import { lerErroApi } from '../../core/erro-api';
-import { Usuario } from '../../core/models';
+import { Perfil, Usuario } from '../../core/models';
 
+/** Página do administrador: lista de usuários (rota protegida por @PreAuthorize na API). */
 @Component({
-  selector: 'app-inicio',
+  selector: 'app-admin',
   imports: [DatePipe],
-  templateUrl: './inicio.component.html',
-  styleUrl: './inicio.component.css',
+  templateUrl: './admin.component.html',
+  styleUrl: './admin.component.css',
 })
-export class InicioComponent implements OnInit {
+export class AdminComponent implements OnInit {
   protected readonly auth = inject(AuthService);
 
-  protected readonly usuarios = signal<Usuario[]>([]);
-  protected readonly erroUsuarios = signal<string | null>(null);
+  protected readonly usuarios = signal<Usuario[] | null>(null);
+  protected readonly erro = signal<string | null>(null);
+
+  protected readonly totais = computed(() => {
+    const lista = this.usuarios() ?? [];
+    const conta = (p: Perfil) => lista.filter((u) => u.perfil === p).length;
+    return { candidatos: conta('CANDIDATO'), empresas: conta('EMPRESA') };
+  });
+
+  protected readonly rotuloPerfil: Record<Perfil, string> = {
+    ADMIN: 'Administrador',
+    CANDIDATO: 'Candidato',
+    EMPRESA: 'Empresa',
+  };
 
   ngOnInit(): void {
-    // Atualiza os dados do usuário logado; o resultado vai para os logs, não para a tela.
+    // Atualiza os dados do usuário logado (mostra no log que o token funciona).
     this.auth.eu().subscribe({ error: () => {} });
 
-    if (this.auth.ehAdmin()) {
-      this.auth.listarUsuarios().subscribe({
-        next: (lista) => this.usuarios.set(lista),
-        error: (e) => this.erroUsuarios.set(lerErroApi(e).mensagem),
-      });
-    }
-  }
-
-  primeiroNome(nome: string | undefined): string {
-    return nome?.split(' ')[0] ?? '';
+    this.auth.listarUsuarios().subscribe({
+      next: (lista) => this.usuarios.set(lista),
+      error: (e) => {
+        this.erro.set(lerErroApi(e).mensagem);
+        this.usuarios.set([]);
+      },
+    });
   }
 }

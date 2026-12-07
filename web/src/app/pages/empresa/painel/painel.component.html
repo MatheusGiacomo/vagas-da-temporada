@@ -1,0 +1,100 @@
+<div class="container-xl pagina">
+  <header class="topo">
+    <div>
+      @if (empresa(); as e) {
+        <h1>{{ e.nome }}</h1>
+        <p class="dados">
+          <span><i class="bi bi-tag" aria-hidden="true"></i>{{ rotuloSegmento(e.segmento) }}</span>
+          <span><i class="bi bi-geo-alt" aria-hidden="true"></i>{{ e.bairro }}</span>
+          <span><i class="bi bi-telephone" aria-hidden="true"></i>{{ formatarTelefone(e.telefone) }}</span>
+          <span><i class="bi bi-building" aria-hidden="true"></i>CNPJ {{ formatarCnpj(e.cnpj) }}</span>
+        </p>
+      } @else {
+        <h1>Minhas vagas</h1>
+      }
+    </div>
+    <a class="btn btn-primary" routerLink="/empresa/vagas/nova">
+      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Publicar vaga
+    </a>
+  </header>
+
+  @if (mensagem(); as m) {
+    <div class="alerta alerta-ok" role="status">
+      <i class="bi bi-check-circle" aria-hidden="true"></i><span>{{ m }}</span>
+    </div>
+  }
+  @if (erro(); as m) {
+    <div class="alerta alerta-erro" role="alert">
+      <i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ m }}</span>
+    </div>
+  }
+
+  @if (vagas() === null) {
+    <p class="carregando"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Carregando vagas…</p>
+  } @else {
+    <section aria-labelledby="titulo-abertas">
+      <div class="lista-topo">
+        <h2 id="titulo-abertas">Vagas abertas</h2>
+        @if (abertas().length) {
+          <p class="contagem">
+            {{ abertas().length }} {{ abertas().length === 1 ? 'vaga' : 'vagas' }},
+            {{ totalCandidaturas() }} {{ totalCandidaturas() === 1 ? 'candidatura' : 'candidaturas' }}
+          </p>
+        }
+      </div>
+
+      @for (v of abertas(); track v.id) {
+        <ng-container *ngTemplateOutlet="linha; context: { $implicit: v }" />
+      } @empty {
+        <div class="vazio">
+          <p class="vazio-titulo">Nenhuma vaga aberta.</p>
+          <p>Publique a primeira vaga: ela aparece na pesquisa assim que você salvar.</p>
+          <a class="btn btn-primary" routerLink="/empresa/vagas/nova">Publicar vaga</a>
+        </div>
+      }
+    </section>
+
+    @if (encerradas().length) {
+      <section class="encerradas" aria-labelledby="titulo-encerradas">
+        <div class="lista-topo">
+          <h2 id="titulo-encerradas">Encerradas</h2>
+          <p class="contagem">Passaram da data limite: não aparecem mais na pesquisa e não podem ser editadas.</p>
+        </div>
+        @for (v of encerradas(); track v.id) {
+          <ng-container *ngTemplateOutlet="linha; context: { $implicit: v }" />
+        }
+      </section>
+    }
+  }
+</div>
+
+<ng-template #linha let-v>
+  <article class="vaga" [class.fechada]="v.encerrada">
+    <div class="vaga-info">
+      <h3><a [routerLink]="['/vagas', v.id]">{{ v.cargo }}</a></h3>
+      <p class="vaga-meta">
+        <span>{{ rotuloContrato(v.tipoContrato) }}</span>
+        <span>{{ v.quantidade }} {{ v.quantidade === 1 ? 'vaga' : 'vagas' }}</span>
+        <span>{{ v.encerrada ? 'Encerrada em ' + (v.dataLimite | date: 'dd/MM/yyyy') : textoPrazo(v.dataLimite) }}</span>
+      </p>
+    </div>
+
+    <a class="candidaturas" [routerLink]="['/empresa/vagas', v.id, 'candidatos']"
+       [attr.aria-label]="'Ver ' + v.totalCandidaturas + ' candidatos de ' + v.cargo">
+      <strong>{{ v.totalCandidaturas }}</strong>
+      <span>{{ v.totalCandidaturas === 1 ? 'candidato' : 'candidatos' }}</span>
+    </a>
+
+    <div class="acoes">
+      @if (!v.encerrada) {
+        <a class="btn btn-sm btn-outline-primary" [routerLink]="['/empresa/vagas', v.id, 'editar']">
+          <i class="bi bi-pencil me-1" aria-hidden="true"></i>Editar
+        </a>
+      }
+      <button type="button" class="btn btn-sm btn-outline-danger" (click)="excluir(v)"
+              [disabled]="excluindo() === v.id" [attr.aria-label]="'Excluir a vaga ' + v.cargo">
+        <i class="bi bi-trash" aria-hidden="true"></i>
+      </button>
+    </div>
+  </article>
+</ng-template>

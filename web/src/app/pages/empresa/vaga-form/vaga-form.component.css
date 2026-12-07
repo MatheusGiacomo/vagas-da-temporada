@@ -1,0 +1,59 @@
+.formulario {
+  background: #fff;
+  border: 1px solid var(--linha);
+  border-radius: 0.6rem;
+  padding: clamp(1.25rem, 3vw, 2rem);
+  max-width: 46rem;
+}
+
+legend.form-label {
+  font-size: 0.95rem;
+  float: none;
+}
+
+.tipos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tipo {
+  border: 1px solid #c3cfc8;
+  border-radius: 999px;
+  padding: 0.45rem 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  background: #fff;
+}
+
+.tipo:hover { border-color: var(--musgo); }
+
+.btn-check:checked + .tipo {
+  background: var(--pinheiro);
+  border-color: var(--pinheiro);
+  color: #fff;
+}
+
+.btn-check:focus-visible + .tipo {
+  outline: 3px solid var(--hortensia);
+  outline-offset: 2px;
+}
+
+.btn-check:disabled + .tipo {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.input-group-text {
+  background: var(--neblina);
+  border-color: #c3cfc8;
+  font-weight: 600;
+}
+
+.botoes {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.75rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--linha);
+}

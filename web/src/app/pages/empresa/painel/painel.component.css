@@ -1,0 +1,112 @@
+.topo {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  flex-wrap: wrap;
+  margin-bottom: 2rem;
+}
+
+.topo h1 {
+  font-weight: 800;
+  font-size: clamp(2rem, 4vw, 2.75rem);
+  letter-spacing: -0.035em;
+  margin-bottom: 0.5rem;
+}
+
+.dados {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin: 0;
+  color: var(--tinta-suave);
+}
+
+.dados span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.contagem {
+  margin: 0;
+  color: var(--tinta-suave);
+  font-size: 0.95rem;
+}
+
+.encerradas { margin-top: 3rem; }
+
+/* ---------- uma vaga ---------- */
+.vaga {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 1rem 2rem;
+  padding: 1.1rem 0.25rem;
+  border-bottom: 1px solid var(--linha);
+}
+
+.vaga h3 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin: 0 0 0.2rem;
+}
+
+.vaga h3 a {
+  color: var(--tinta);
+  text-decoration: none;
+}
+
+.vaga h3 a:hover {
+  color: var(--hortensia-escura);
+  text-decoration: underline;
+}
+
+.vaga-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  margin: 0;
+  font-size: 0.92rem;
+  color: var(--tinta-suave);
+}
+
+.candidaturas {
+  display: flex;
+  align-items: baseline;
+  gap: 0.4rem;
+  min-width: 8.5rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 0.5rem;
+  background: var(--hortensia-clara);
+  color: var(--hortensia-escura);
+  text-decoration: none;
+}
+
+.candidaturas strong {
+  font-family: var(--fonte-titulo);
+  font-size: 1.35rem;
+  line-height: 1;
+}
+
+.candidaturas:hover { background: #cfd5f0; }
+
+.acoes {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.acoes .btn { --bs-btn-padding-y: 0.4rem; --bs-btn-padding-x: 0.75rem; }
+
+.fechada h3 a,
+.fechada .vaga-meta { color: var(--tinta-suave); }
+
+.fechada .candidaturas {
+  background: var(--neblina);
+  color: var(--tinta-suave);
+}
+
+@media (max-width: 767.98px) {
+  .vaga { grid-template-columns: 1fr auto; }
+  .vaga-info { grid-column: 1 / -1; }
+}

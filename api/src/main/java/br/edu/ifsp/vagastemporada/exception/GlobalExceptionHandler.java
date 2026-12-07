@@ -3,6 +3,7 @@ package br.edu.ifsp.vagastemporada.exception;
 import br.edu.ifsp.vagastemporada.dto.ErroResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -13,6 +14,7 @@ import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.LinkedHashMap;
@@ -50,6 +52,57 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErroResponse> emailDuplicado(EmailJaCadastradoException ex) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ErroResponse.of(409, ex.getMessage(), Map.of("email", ex.getMessage())));
+    }
+
+    /** CNPJ repetido no cadastro de empresa: 409, apontando o campo. */
+    @ExceptionHandler(CnpjJaCadastradoException.class)
+    public ResponseEntity<ErroResponse> cnpjDuplicado(CnpjJaCadastradoException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErroResponse.of(409, ex.getMessage(), Map.of("cnpj", ex.getMessage())));
+    }
+
+    @ExceptionHandler(CandidaturaDuplicadaException.class)
+    public ResponseEntity<ErroResponse> candidaturaDuplicada(CandidaturaDuplicadaException ex) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErroResponse.of(409, ex.getMessage()));
+    }
+
+    /**
+     * Restricao UNIQUE do banco (ex.: dois cliques seguidos em "Enviar candidatura"
+     * passam pela checagem do servico ao mesmo tempo). O banco garante e a API responde 409.
+     */
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErroResponse> violacaoIntegridade(DataIntegrityViolationException ex) {
+        log.warn("Violação de integridade: {}", ex.getMostSpecificCause().getMessage());
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ErroResponse.of(409, "Este registro já existe ou está em uso."));
+    }
+
+    /** Regra de negocio: vaga encerrada nao pode ser editada nem receber candidatura. */
+    @ExceptionHandler(VagaEncerradaException.class)
+    public ResponseEntity<ErroResponse> vagaEncerrada(VagaEncerradaException ex) {
+        return ResponseEntity.status(HttpStatus.UNPROCESSABLE_ENTITY)
+                .body(ErroResponse.of(422, ex.getMessage()));
+    }
+
+    @ExceptionHandler(RecursoNaoEncontradoException.class)
+    public ResponseEntity<ErroResponse> naoEncontrado(RecursoNaoEncontradoException ex) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErroResponse.of(404, ex.getMessage()));
+    }
+
+    /** Login pela opcao errada (conta de empresa na aba de candidato, ou o contrario). */
+    @ExceptionHandler(PerfilIncorretoException.class)
+    public ResponseEntity<ErroResponse> perfilIncorreto(PerfilIncorretoException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ErroResponse.of(403, ex.getMessage()));
+    }
+
+    /** Parametro com tipo errado, ex.: /api/vagas/abc ou ?segmento=PADARIA. */
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ErroResponse> parametroInvalido(MethodArgumentTypeMismatchException ex) {
+        return ResponseEntity.badRequest()
+                .body(ErroResponse.of(400, "Valor inválido para o parâmetro \"" + ex.getName() + "\"."));
     }
 
     /** E-mail ou senha errados no login. A mensagem nao diz qual dos dois, de proposito. */

@@ -1,0 +1,75 @@
+.candidato {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem 2rem;
+  align-items: start;
+  padding: 1.4rem 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.candidato:first-of-type { border-top: 2px solid var(--pinheiro); }
+
+h2 {
+  font-size: 1.25rem;
+  font-weight: 700;
+  margin: 0;
+}
+
+.enviado {
+  font-size: 0.88rem;
+  color: var(--tinta-suave);
+  margin: 0.1rem 0 0.6rem;
+}
+
+.contatos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 1.25rem;
+  margin: 0;
+}
+
+.contatos a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 500;
+}
+
+blockquote {
+  margin: 0.9rem 0 0;
+  padding: 0.6rem 0.9rem;
+  border-left: 3px solid var(--hortensia-clara);
+  background: #fff;
+  color: var(--tinta);
+  white-space: pre-line;
+  max-width: 62ch;
+}
+
+.situacao {
+  display: inline-flex;
+  border: 1px solid var(--linha);
+  border-radius: 0.55rem;
+  overflow: hidden;
+  background: #fff;
+}
+
+.opcao {
+  border: 0;
+  background: transparent;
+  padding: 0.45rem 0.85rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--tinta-suave);
+}
+
+.opcao + .opcao { border-left: 1px solid var(--linha); }
+
+.opcao:hover:not(.marcada) { background: var(--neve); color: var(--tinta); }
+
+.opcao-EM_ANALISE.marcada { background: #fdf0d9; color: #7a4a12; }
+.opcao-APROVADA.marcada { background: #dcefe3; color: #1d5a39; }
+.opcao-RECUSADA.marcada { background: #f3e1df; color: #8a231d; }
+
+@media (max-width: 767.98px) {
+  .candidato { grid-template-columns: 1fr; }
+}

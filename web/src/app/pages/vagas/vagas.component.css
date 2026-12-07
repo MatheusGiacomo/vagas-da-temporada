@@ -1,0 +1,52 @@
+.filtros {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.filtro-cargo {
+  position: relative;
+  flex: 1;
+}
+
+.filtro-cargo .bi {
+  position: absolute;
+  left: 0.9rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--tinta-suave);
+}
+
+.filtro-cargo .form-control { padding-left: 2.5rem; }
+
+.segmentos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 2rem;
+}
+
+.segmento {
+  border: 1px solid var(--linha);
+  background: #fff;
+  color: var(--tinta);
+  border-radius: 999px;
+  padding: 0.3rem 0.9rem;
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+
+.segmento:hover { border-color: var(--musgo); }
+
+.segmento.ativo {
+  background: var(--pinheiro);
+  border-color: var(--pinheiro);
+  color: #fff;
+}
+
+.lista-topo h2 span {
+  font-family: var(--fonte-texto);
+  font-weight: 500;
+  color: var(--tinta-suave);
+}
+
+.alerta { margin-top: 1.25rem; }
