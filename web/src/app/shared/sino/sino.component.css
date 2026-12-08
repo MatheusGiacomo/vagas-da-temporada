@@ -1,0 +1,191 @@
+:host {
+  position: relative;
+  display: inline-flex;
+}
+
+.sino {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--neblina);
+  font-size: 1.15rem;
+  transition: background-color 0.15s;
+}
+
+.sino:hover,
+.sino[aria-expanded='true'] {
+  background: rgba(232, 239, 234, 0.12);
+  color: #fff;
+}
+
+.sino:focus-visible { outline: 3px solid var(--hortensia-clara); outline-offset: 1px; }
+
+.contador {
+  position: absolute;
+  top: 2px;
+  right: 0;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #e2574c;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 18px;
+  text-align: center;
+  box-shadow: 0 0 0 2px var(--pinheiro-escuro);
+}
+
+/* ---------- painel ---------- */
+
+.painel {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: -0.5rem;
+  z-index: 1050;
+  width: min(380px, calc(100vw - 1.5rem));
+  max-height: min(520px, calc(100vh - 90px));
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  color: var(--tinta);
+  border: 1px solid var(--linha);
+  border-radius: 0.75rem;
+  box-shadow: 0 18px 40px rgba(20, 42, 34, 0.18);
+  overflow: hidden;
+  animation: surgir 0.14s ease-out;
+}
+
+@keyframes surgir {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .painel { animation: none; }
+}
+
+.painel-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.85rem 1rem 0.7rem;
+  border-bottom: 1px solid var(--linha);
+}
+
+.painel-topo h2 {
+  margin: 0;
+  font-family: var(--fonte-titulo);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.marcar {
+  --bs-btn-padding-x: 0;
+  --bs-btn-padding-y: 0;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.itens {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.itens li + li { border-top: 1px solid #edf1ee; }
+
+.item {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 10px;
+  gap: 0.75rem;
+  align-items: start;
+  width: 100%;
+  padding: 0.8rem 1rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+  color: inherit;
+}
+
+.item:hover { background: #f4f7f5; }
+.item:focus-visible { outline: 3px solid var(--hortensia); outline-offset: -3px; }
+.item.nao-lida { background: #f5f6fc; }
+.item.nao-lida:hover { background: #eceef9; }
+
+.icone {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  font-size: 1.05rem;
+  background: var(--neblina);
+  color: var(--pinheiro);
+}
+
+.tipo-NOVA_CANDIDATURA .icone { background: var(--hortensia-clara); color: var(--hortensia-escura); }
+.tipo-CANDIDATURA_APROVADA .icone { background: #dcefe3; color: #1d5a39; }
+.tipo-CANDIDATURA_RECUSADA .icone { background: #f3e1df; color: #8a231d; }
+.tipo-CANDIDATURA_EM_ANALISE .icone { background: #fdf0d9; color: #7a4a12; }
+.tipo-VAGA_REMOVIDA .icone { background: #e6e9e7; color: var(--tinta-suave); }
+
+.texto {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+  min-width: 0;
+}
+
+.titulo { font-weight: 700; font-size: 0.93rem; }
+.mensagem { font-size: 0.88rem; color: var(--tinta-suave); line-height: 1.4; }
+.quando { font-size: 0.78rem; color: #6b7872; margin-top: 0.15rem; }
+
+.ponto {
+  width: 9px;
+  height: 9px;
+  margin-top: 0.4rem;
+  border-radius: 999px;
+  background: var(--hortensia);
+}
+
+.vazio-sino {
+  padding: 2rem 1.5rem;
+  text-align: center;
+  color: var(--tinta-suave);
+  font-size: 0.9rem;
+}
+
+.vazio-sino .bi { font-size: 1.8rem; color: var(--linha); }
+.vazio-sino p { margin: 0.35rem 0 0; }
+.vazio-sino .vazio-titulo { font-weight: 700; color: var(--tinta); margin-top: 0.5rem; }
+
+.carregando-sino,
+.aviso-erro {
+  margin: 0;
+  padding: 1.25rem 1rem;
+  font-size: 0.9rem;
+  color: var(--tinta-suave);
+}
+
+.aviso-erro { color: #b3362f; }
+
+/* no celular o sino não fica na borda (o botão do menu está à direita): o painel ocupa a largura da tela */
+@media (max-width: 767.98px) {
+  .painel {
+    position: fixed;
+    top: 64px;
+    left: 0.75rem;
+    right: 0.75rem;
+    width: auto;
+    max-height: calc(100vh - 80px);
+  }
+}

@@ -50,6 +50,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/vagas", "/api/vagas/*").permitAll()
                         // fotos de perfil e logotipos sao publicos (curriculos nao: ficam em /api/candidaturas)
                         .requestMatchers(HttpMethod.GET, "/api/arquivos/fotos/*").permitAll()
+                        // documentacao da API (Swagger UI e o JSON do OpenAPI)
+                        .requestMatchers("/swagger-ui.html", "/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated()
                 )

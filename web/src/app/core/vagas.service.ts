@@ -1,4 +1,4 @@
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { HttpClient, HttpParams, HttpResponse } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { API_URL } from './api.config';
@@ -49,5 +49,13 @@ export class VagasService {
 
   candidatos(vagaId: number): Observable<Candidato[]> {
     return this.http.get<Candidato[]>(`${API_URL}/vagas/${vagaId}/candidaturas`);
+  }
+
+  /** Planilha CSV dos candidatos (o nome do arquivo vem no Content-Disposition). */
+  exportarCandidatos(vagaId: number): Observable<HttpResponse<Blob>> {
+    return this.http.get(`${API_URL}/vagas/${vagaId}/candidaturas/exportar`, {
+      observe: 'response',
+      responseType: 'blob',
+    });
   }
 }

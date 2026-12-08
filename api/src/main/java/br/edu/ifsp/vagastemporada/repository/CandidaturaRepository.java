@@ -34,6 +34,12 @@ public interface CandidaturaRepository extends JpaRepository<Candidatura, Long> 
             WHERE c.id = :id""")
     Optional<Candidatura> buscarCompleta(@Param("id") Long id);
 
+    /** Quem se candidatou, so com id, candidato e situacao (para os avisos de vaga removida). */
+    @Query("""
+            SELECT new br.edu.ifsp.vagastemporada.repository.CandidaturaDaVaga(c.id, c.candidato.id, c.status)
+            FROM Candidatura c WHERE c.vaga.id = :vagaId""")
+    List<CandidaturaDaVaga> resumirDaVaga(@Param("vagaId") Long vagaId);
+
     /** Total de candidaturas por vaga da empresa: cada linha e [vagaId, total]. */
     @Query("""
             SELECT c.vaga.id, COUNT(c) FROM Candidatura c

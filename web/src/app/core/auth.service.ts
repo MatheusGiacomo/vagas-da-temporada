@@ -31,6 +31,12 @@ export class AuthService {
   readonly ehEmpresa = computed(() => this.perfil() === 'EMPRESA');
   readonly ehCandidato = computed(() => this.perfil() === 'CANDIDATO');
 
+  /** Token presente e ainda válido agora (o "logado" só é recalculado quando o token muda). */
+  sessaoValida(): boolean {
+    const token = this._token();
+    return !!token && !tokenExpirado(token);
+  }
+
   /** Para onde cada perfil vai depois de entrar (e ao clicar em "Meu painel"). */
   rotaInicial(): string {
     switch (this.perfil()) {

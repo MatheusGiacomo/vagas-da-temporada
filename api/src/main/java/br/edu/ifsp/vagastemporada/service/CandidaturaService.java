@@ -1,5 +1,6 @@
 package br.edu.ifsp.vagastemporada.service;
 
+import br.edu.ifsp.vagastemporada.dto.ArquivoBaixado;
 import br.edu.ifsp.vagastemporada.dto.ArquivoInfo;
 import br.edu.ifsp.vagastemporada.dto.ArquivoResumo;
 import br.edu.ifsp.vagastemporada.dto.CandidatoResponse;
@@ -36,21 +37,20 @@ public class CandidaturaService {
     private final UsuarioRepository usuarioRepository;
     private final EmpresaService empresaService;
     private final ArquivoService arquivoService;
+    private final NotificacaoService notificacaoService;
 
     public CandidaturaService(CandidaturaRepository candidaturaRepository,
                               VagaRepository vagaRepository,
                               UsuarioRepository usuarioRepository,
                               EmpresaService empresaService,
-                              ArquivoService arquivoService) {
+                              ArquivoService arquivoService,
+                              NotificacaoService notificacaoService) {
         this.candidaturaRepository = candidaturaRepository;
         this.vagaRepository = vagaRepository;
         this.usuarioRepository = usuarioRepository;
         this.empresaService = empresaService;
         this.arquivoService = arquivoService;
-    }
-
-    /** Arquivo baixado: bytes, tipo e um nome sugerido para salvar. */
-    public record ArquivoBaixado(byte[] dados, String tipo, String nome) {
+        this.notificacaoService = notificacaoService;
     }
 
     /**
@@ -83,6 +83,7 @@ public class CandidaturaService {
                 curriculo == null ? null : curriculo.id());
 
         Candidatura salva = candidaturaRepository.saveAndFlush(candidatura);
+        notificacaoService.aoReceberCandidatura(vaga, candidato.getNome());
         return CandidaturaResponse.de(salva, curriculo == null ? null : ArquivoResumo.de(curriculo));
     }
 
@@ -131,7 +132,9 @@ public class CandidaturaService {
                 .filter(c -> c.getVaga().pertenceA(empresa))
                 .orElseThrow(RecursoNaoEncontradoException::candidatura);
 
+        StatusCandidatura anterior = candidatura.getStatus();
         candidatura.alterarStatus(status);
+        notificacaoService.aoAlterarStatus(candidatura, anterior);
         Long curriculoId = candidatura.getCurriculoId();
         ArquivoResumo curriculo = curriculoId == null ? null
                 : arquivoService.info(curriculoId).map(ArquivoResumo::de).orElse(null);
@@ -171,17 +174,12 @@ public class CandidaturaService {
 
     /** "Ana Clara Souza" + PDF -> "curriculo-ana-clara-souza.pdf" (a empresa baixa varios, o nome ajuda). */
     private static String nomeDoArquivo(String nomeCandidato, String tipo) {
-        String base = java.text.Normalizer.normalize(nomeCandidato, java.text.Normalizer.Form.NFD)
-                .replaceAll("\\p{M}", "")
-                .toLowerCase()
-                .replaceAll("[^a-z0-9]+", "-")
-                .replaceAll("(^-|-$)", "");
         String extensao = switch (tipo) {
             case ArquivoService.PDF -> "pdf";
             case ArquivoService.PNG -> "png";
             case ArquivoService.WEBP -> "webp";
             default -> "jpg";
         };
-        return "curriculo-" + (base.isEmpty() ? "candidato" : base) + "." + extensao;
+        return "curriculo-" + Documentos.slug(nomeCandidato, "candidato") + "." + extensao;
     }
 }

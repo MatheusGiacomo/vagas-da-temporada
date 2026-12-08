@@ -1,15 +1,27 @@
 <div class="container-xl pagina pagina-estreita">
   <a class="voltar" routerLink="/empresa"><i class="bi bi-arrow-left" aria-hidden="true"></i>Minhas vagas</a>
 
-  <header class="cabecalho-pagina">
-    <h1>Candidatos{{ vaga() ? ': ' + vaga()!.cargo : '' }}</h1>
+  <header class="cabecalho-pagina cabecalho-com-acao">
+    <div>
+      <h1>Candidatos{{ vaga() ? ': ' + vaga()!.cargo : '' }}</h1>
+      @if (candidatos()?.length) {
+        <p>
+          {{ contagem().total }} {{ contagem().total === 1 ? 'pessoa se candidatou' : 'pessoas se candidataram' }},
+          {{ contagem().analise }} em análise e {{ contagem().aprovadas }}
+          {{ contagem().aprovadas === 1 ? 'aprovada' : 'aprovadas' }}.
+          A pessoa vê a situação que você escolher em Minhas candidaturas.
+        </p>
+      }
+    </div>
     @if (candidatos()?.length) {
-      <p>
-        {{ contagem().total }} {{ contagem().total === 1 ? 'pessoa se candidatou' : 'pessoas se candidataram' }},
-        {{ contagem().analise }} em análise e {{ contagem().aprovadas }}
-        {{ contagem().aprovadas === 1 ? 'aprovada' : 'aprovadas' }}.
-        A pessoa vê a situação que você escolher em Minhas candidaturas.
-      </p>
+      <button type="button" class="btn btn-outline-primary exportar" (click)="exportar()" [disabled]="exportando()"
+              title="Planilha com nome, contato, situação e mensagem de cada candidato. Abre no Excel.">
+        @if (exportando()) {
+          <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Gerando…
+        } @else {
+          <i class="bi bi-file-earmark-spreadsheet me-2" aria-hidden="true"></i>Exportar planilha
+        }
+      </button>
     }
   </header>
 

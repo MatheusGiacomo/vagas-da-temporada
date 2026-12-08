@@ -236,3 +236,23 @@ Content-Type: application/pdf
 ### 29. Baixar o currículo (o candidato ou a empresa dona da vaga; 404 para os outros)
 GET {{api}}/candidaturas/{{candidaturaComCurriculo.response.body.id}}/curriculo
 Authorization: Bearer {{loginEmpresa.response.body.token}}
+
+### 30. Planilha CSV dos candidatos de uma vaga (só a empresa dona; abre no Excel)
+GET {{api}}/vagas/{{novaVaga.response.body.id}}/candidaturas/exportar
+Authorization: Bearer {{loginEmpresa.response.body.token}}
+
+### 31. Notificações (as 30 mais recentes). A empresa recebe uma a cada candidatura;
+#     o candidato, quando a empresa muda a situação ou exclui a vaga.
+GET {{api}}/notificacoes
+Authorization: Bearer {{loginEmpresa.response.body.token}}
+
+### 32. Quantas não lidas (o número do sininho)
+GET {{api}}/notificacoes/nao-lidas
+Authorization: Bearer {{loginCandidato.response.body.token}}
+
+### 33. Marcar como lidas as que levam para uma página (sem "link", marca todas)
+POST {{api}}/notificacoes/lidas?link=/minhas-candidaturas
+Authorization: Bearer {{loginCandidato.response.body.token}}
+
+### 34. Documentação OpenAPI em JSON (a interface fica em http://localhost:8080/swagger-ui.html)
+GET http://localhost:8080/v3/api-docs

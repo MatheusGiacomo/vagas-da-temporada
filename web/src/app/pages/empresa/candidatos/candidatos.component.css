@@ -82,3 +82,20 @@ blockquote {
   .candidato { grid-template-columns: auto minmax(0, 1fr); }
   .situacao { grid-column: 1 / -1; justify-self: start; }
 }
+
+.cabecalho-com-acao {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+}
+
+.exportar {
+  flex-shrink: 0;
+  margin-top: 0.4rem;
+}
+
+@media (max-width: 575.98px) {
+  .cabecalho-com-acao { flex-direction: column; }
+  .exportar { margin-top: 0; }
+}

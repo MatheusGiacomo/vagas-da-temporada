@@ -1,5 +1,6 @@
 package br.edu.ifsp.vagastemporada.service;
 
+import br.edu.ifsp.vagastemporada.dto.ArquivoBaixado;
 import br.edu.ifsp.vagastemporada.dto.ArquivoResumo;
 import br.edu.ifsp.vagastemporada.dto.CandidatoResponse;
 import br.edu.ifsp.vagastemporada.dto.ResumoResponse;
@@ -14,10 +15,13 @@ import br.edu.ifsp.vagastemporada.model.Usuario;
 import br.edu.ifsp.vagastemporada.model.Vaga;
 import br.edu.ifsp.vagastemporada.repository.CandidaturaRepository;
 import br.edu.ifsp.vagastemporada.repository.VagaRepository;
+import br.edu.ifsp.vagastemporada.util.Documentos;
+import br.edu.ifsp.vagastemporada.util.Planilha;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -30,15 +34,20 @@ public class VagaService {
     private final CandidaturaRepository candidaturaRepository;
     private final EmpresaService empresaService;
     private final ArquivoService arquivoService;
+    private final NotificacaoService notificacaoService;
+
+    private static final DateTimeFormatter DATA_HORA = DateTimeFormatter.ofPattern("dd/MM/yyyy HH:mm");
 
     public VagaService(VagaRepository vagaRepository,
                        CandidaturaRepository candidaturaRepository,
                        EmpresaService empresaService,
-                       ArquivoService arquivoService) {
+                       ArquivoService arquivoService,
+                       NotificacaoService notificacaoService) {
         this.vagaRepository = vagaRepository;
         this.candidaturaRepository = candidaturaRepository;
         this.empresaService = empresaService;
         this.arquivoService = arquivoService;
+        this.notificacaoService = notificacaoService;
     }
 
     // ---------- publico ----------
@@ -110,11 +119,13 @@ public class VagaService {
 
     /**
      * Exclui a vaga e, pelo ON DELETE CASCADE, as candidaturas dela.
-     * Depois apaga os curriculos que so essas candidaturas usavam.
+     * Os candidatos sao avisados, e os curriculos que so essas candidaturas usavam sao apagados.
      */
     @Transactional
     public void excluir(Usuario usuario, Long id) {
-        vagaRepository.delete(buscarDaEmpresa(usuario, id));
+        Vaga vaga = buscarDaEmpresa(usuario, id);
+        notificacaoService.aoRemoverVaga(vaga, candidaturaRepository.resumirDaVaga(vaga.getId()));
+        vagaRepository.delete(vaga);
         vagaRepository.flush(); // o DELETE precisa chegar ao banco antes da limpeza
         arquivoService.limparCurriculosSemUso();
     }
@@ -130,6 +141,39 @@ public class VagaService {
         return lista.stream()
                 .map(c -> CandidatoResponse.de(c, curriculos.get(c.getCurriculoId())))
                 .toList();
+    }
+
+    /**
+     * Os candidatos da vaga numa planilha CSV (abre no Excel), na mesma ordem da tela.
+     * O currículo aparece como "Sim (PDF)"/"Não": o arquivo em si fica no sistema, com acesso controlado.
+     */
+    @Transactional(readOnly = true)
+    public ArquivoBaixado exportarCandidatos(Usuario usuario, Long id) {
+        Vaga vaga = buscarDaEmpresa(usuario, id);
+        List<Candidatura> lista = candidaturaRepository.listarDaVaga(vaga);
+        Map<Long, ArquivoResumo> curriculos = arquivoService.resumos(
+                lista.stream().map(Candidatura::getCurriculoId).filter(Objects::nonNull).toList());
+
+        Planilha planilha = new Planilha()
+                .linha("Nome", "E-mail", "Telefone", "Situação", "Candidatou-se em", "Currículo", "Mensagem");
+        for (Candidatura c : lista) {
+            ArquivoResumo curriculo = curriculos.get(c.getCurriculoId());
+            planilha.linha(
+                    c.getCandidato().getNome(),
+                    c.getCandidato().getEmail(),
+                    Documentos.formatarTelefone(c.getTelefone()),
+                    c.getStatus().getRotulo(),
+                    c.getCriadaEm().format(DATA_HORA),
+                    curriculo == null ? "Não" : "Sim (" + rotuloTipo(curriculo.tipo()) + ")",
+                    c.getMensagem());
+        }
+
+        String nome = "candidatos-%s-%s.csv".formatted(Documentos.slug(vaga.getCargo(), "vaga"), Vaga.hoje());
+        return new ArquivoBaixado(planilha.bytes(), "text/csv;charset=UTF-8", nome);
+    }
+
+    private static String rotuloTipo(String tipoConteudo) {
+        return ArquivoService.PDF.equals(tipoConteudo) ? "PDF" : "imagem";
     }
 
     /**

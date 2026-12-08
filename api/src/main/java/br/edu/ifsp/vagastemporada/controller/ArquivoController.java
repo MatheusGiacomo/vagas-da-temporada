@@ -4,7 +4,14 @@ import br.edu.ifsp.vagastemporada.dto.ArquivoInfo;
 import br.edu.ifsp.vagastemporada.exception.RecursoNaoEncontradoException;
 import br.edu.ifsp.vagastemporada.model.FinalidadeArquivo;
 import br.edu.ifsp.vagastemporada.service.ArquivoService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.security.SecurityRequirements;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.CacheControl;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,6 +24,8 @@ import java.time.Duration;
 
 /** Entrega as fotos de perfil e logotipos (publicos). Curriculos nao passam por aqui. */
 @RestController
+@Tag(name = "Arquivos", description = "Fotos de perfil e logotipos (públicos).")
+@SecurityRequirements
 @RequestMapping("/api/arquivos")
 public class ArquivoController {
 
@@ -34,6 +43,11 @@ public class ArquivoController {
      * perguntar mesmo assim, e nesse caso os bytes nem saem do banco.
      */
     @GetMapping("/fotos/{id}")
+    @Operation(summary = "Foto de perfil ou logotipo", description = "Pública. Cache de 1 ano (`immutable`): trocar a foto gera outro id. Com `If-None-Match` igual ao ETag, responde 304 sem corpo.")
+    @ApiResponse(responseCode = "200", description = "A imagem (WebP, JPEG ou PNG)",
+            content = @Content(mediaType = "image/*", schema = @Schema(type = "string", format = "binary")))
+    @ApiResponse(responseCode = "304", description = "Não mudou (ETag igual)")
+    @ApiResponse(responseCode = "404", description = "Foto não existe")
     public ResponseEntity<byte[]> foto(@PathVariable Long id, WebRequest requisicao) {
         ArquivoInfo info = arquivoService.info(id)
                 .filter(a -> a.finalidade() == FinalidadeArquivo.FOTO)

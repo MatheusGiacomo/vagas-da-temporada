@@ -10,6 +10,10 @@
       Vagas da Temporada
     </a>
 
+    @if (auth.logado()) {
+      <app-sino class="d-md-none ms-auto me-1" sufixo="-celular" />
+    }
+
     <button class="navbar-toggler" type="button" (click)="alternarMenu()"
             [attr.aria-expanded]="menuAberto()" aria-controls="menu-principal" aria-label="Abrir menu">
       <i class="bi" [class.bi-list]="!menuAberto()" [class.bi-x-lg]="menuAberto()"></i>
@@ -50,6 +54,7 @@
               <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Publicar vaga
             </a>
           }
+          <app-sino class="d-none d-md-inline-flex" />
           <a class="usuario" routerLink="/perfil" routerLinkActive="ativo" (click)="fecharMenu()" title="Meu perfil">
             <app-avatar [fotoId]="auth.usuario()?.fotoId" [nome]="auth.usuario()?.nome ?? ''" [tamanho]="30"
                         [forma]="auth.ehEmpresa() ? 'quadrado' : 'circulo'" />

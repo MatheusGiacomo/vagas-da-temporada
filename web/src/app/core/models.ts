@@ -128,3 +128,23 @@ export interface ErroApi {
   campos?: Record<string, string>;
   dataHora?: string;
 }
+
+export type TipoNotificacao =
+  | 'NOVA_CANDIDATURA'
+  | 'CANDIDATURA_APROVADA'
+  | 'CANDIDATURA_RECUSADA'
+  | 'CANDIDATURA_EM_ANALISE'
+  | 'VAGA_REMOVIDA';
+
+export interface Notificacao {
+  id: number;
+  tipo: TipoNotificacao;
+  titulo: string;
+  mensagem: string;
+  /** Rota do front-end para onde o aviso leva. */
+  link: string | null;
+  /** Quantos acontecimentos o aviso agrupa (ex.: 3 novas candidaturas). */
+  quantidade: number;
+  lida: boolean;
+  criadaEm: string;
+}

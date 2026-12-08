@@ -1,6 +1,7 @@
 import { Component, OnInit, computed, inject, input, signal } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { nomeDoCabecalho, salvarArquivo } from '../../../core/arquivos';
 import { CandidaturasService } from '../../../core/candidaturas.service';
 import { lerErroApi } from '../../../core/erro-api';
 import { Candidato, StatusCandidatura, Vaga } from '../../../core/models';
@@ -26,6 +27,7 @@ export class CandidatosComponent implements OnInit {
   protected readonly candidatos = signal<Candidato[] | null>(null);
   protected readonly erro = signal<string | null>(null);
   protected readonly salvando = signal<number | null>(null);
+  protected readonly exportando = signal(false);
 
   protected readonly opcoes = STATUS_CANDIDATURA;
   protected readonly rotuloStatus = rotuloStatus;
@@ -49,6 +51,23 @@ export class CandidatosComponent implements OnInit {
       error: (e) => {
         this.erro.set(lerErroApi(e).mensagem);
         this.candidatos.set([]);
+      },
+    });
+  }
+
+  /** Baixa a planilha CSV (abre no Excel). A situação que acabou de mudar já sai atualizada. */
+  exportar(): void {
+    this.exportando.set(true);
+    this.erro.set(null);
+    this.vagasService.exportarCandidatos(Number(this.id())).subscribe({
+      next: (resposta) => {
+        salvarArquivo(resposta.body!, nomeDoCabecalho(resposta.headers.get('Content-Disposition'), 'candidatos.csv'));
+        this.exportando.set(false);
+      },
+      error: (e) => {
+        // a resposta veio como Blob, então a mensagem da API não é lida aqui
+        this.erro.set(e?.status === 404 ? 'Vaga não encontrada.' : 'Não foi possível gerar a planilha. Tente novamente.');
+        this.exportando.set(false);
       },
     });
   }

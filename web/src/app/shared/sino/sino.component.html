@@ -1,0 +1,54 @@
+<button #botao type="button" class="sino" (click)="alternar()" [class.com-novidade]="notificacoes.naoLidas() > 0"
+        [attr.aria-expanded]="aberto()" [attr.aria-controls]="'painel-notificacoes' + sufixo()"
+        [attr.aria-label]="rotulo()" [title]="rotulo()">
+  <i class="bi" [class.bi-bell]="!notificacoes.naoLidas()" [class.bi-bell-fill]="notificacoes.naoLidas()" aria-hidden="true"></i>
+  @if (notificacoes.naoLidas() > 0) {
+    <span class="contador" aria-hidden="true">{{ selo() }}</span>
+  }
+</button>
+
+@if (aberto()) {
+  <section class="painel" [id]="'painel-notificacoes' + sufixo()" aria-label="Notificações">
+    <header class="painel-topo">
+      <h2>Notificações</h2>
+      @if (notificacoes.naoLidas() > 0) {
+        <button type="button" class="btn btn-sm btn-link marcar" (click)="notificacoes.marcarTodas()">
+          Marcar todas como lidas
+        </button>
+      }
+    </header>
+
+    @if (notificacoes.lista(); as lista) {
+      @if (notificacoes.erro()) {
+        <p class="aviso-erro" role="alert">Não foi possível carregar as notificações.</p>
+      }
+      @if (lista.length) {
+        <ul class="itens">
+          @for (n of lista; track n.id) {
+            <li>
+              <button type="button" [class]="'item tipo-' + n.tipo" [class.nao-lida]="!n.lida" (click)="abrir(n)">
+                <span class="icone"><i [class]="'bi ' + icone(n.tipo)" aria-hidden="true"></i></span>
+                <span class="texto">
+                  <span class="titulo">{{ n.titulo }}</span>
+                  <span class="mensagem">{{ n.mensagem }}</span>
+                  <span class="quando">{{ quando(n.criadaEm) }}</span>
+                </span>
+                @if (!n.lida) {
+                  <span class="ponto"><span class="visually-hidden">Não lida</span></span>
+                }
+              </button>
+            </li>
+          }
+        </ul>
+      } @else if (!notificacoes.erro()) {
+        <div class="vazio-sino">
+          <i class="bi bi-bell-slash" aria-hidden="true"></i>
+          <p class="vazio-titulo">Nenhuma notificação por enquanto.</p>
+          <p>{{ textoVazio() }}</p>
+        </div>
+      }
+    } @else {
+      <p class="carregando-sino"><span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Carregando…</p>
+    }
+  </section>
+}
