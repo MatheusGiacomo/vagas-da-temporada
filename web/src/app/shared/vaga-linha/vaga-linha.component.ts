@@ -1,13 +1,14 @@
 import { Component, computed, input } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
+import { AvatarComponent } from '../avatar/avatar.component';
 import { Vaga } from '../../core/models';
 import { diasAte, periodoSalario, rotuloContrato, rotuloSegmento, textoPrazo } from '../../core/rotulos';
 
 /** Uma vaga na lista (página inicial e pesquisa). A linha inteira leva ao detalhe. */
 @Component({
   selector: 'app-vaga-linha',
-  imports: [RouterLink, CurrencyPipe],
+  imports: [RouterLink, CurrencyPipe, AvatarComponent],
   templateUrl: './vaga-linha.component.html',
   styleUrl: './vaga-linha.component.css',
 })

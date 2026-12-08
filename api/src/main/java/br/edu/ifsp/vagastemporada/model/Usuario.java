@@ -34,6 +34,13 @@ public class Usuario implements UserDetails {
     @Column(name = "criado_em", nullable = false)
     private LocalDateTime criadoEm;
 
+    /**
+     * Foto de perfil (tabela arquivo). Fica so o id, e nao um relacionamento,
+     * para carregar o usuario (o que acontece em toda requisicao) nunca trazer a imagem junto.
+     */
+    @Column(name = "foto_id")
+    private Long fotoId;
+
     protected Usuario() {
         // exigido pelo JPA
     }
@@ -114,5 +121,13 @@ public class Usuario implements UserDetails {
 
     public LocalDateTime getCriadoEm() {
         return criadoEm;
+    }
+
+    public Long getFotoId() {
+        return fotoId;
+    }
+
+    public void trocarFoto(Long fotoId) {
+        this.fotoId = fotoId;
     }
 }

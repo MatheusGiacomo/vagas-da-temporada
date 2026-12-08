@@ -28,10 +28,11 @@ public record VagaResponse(
         EmpresaResumo empresa,
         Long totalCandidaturas
 ) {
-    /** Dados publicos da empresa: sem CNPJ, telefone ou e-mail. */
-    public record EmpresaResumo(Long id, String nome, Segmento segmento, String bairro) {
+    /** Dados publicos da empresa: sem CNPJ, telefone ou e-mail. "fotoId" e o logotipo. */
+    public record EmpresaResumo(Long id, String nome, Segmento segmento, String bairro, Long fotoId) {
         static EmpresaResumo de(Empresa empresa) {
-            return new EmpresaResumo(empresa.getId(), empresa.getNome(), empresa.getSegmento(), empresa.getBairro());
+            return new EmpresaResumo(empresa.getId(), empresa.getNome(), empresa.getSegmento(), empresa.getBairro(),
+                    empresa.getUsuario().getFotoId());
         }
     }
 

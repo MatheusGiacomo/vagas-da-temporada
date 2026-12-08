@@ -9,6 +9,16 @@ export interface Usuario {
   email: string;
   perfil: Perfil;
   criadoEm: string;
+  /** Foto de perfil (ou logotipo da empresa): urlFoto(fotoId). */
+  fotoId: number | null;
+}
+
+/** Arquivo enviado, sem o conteúdo (para mostrar nome e tamanho antes de baixar). */
+export interface ArquivoResumo {
+  id: number;
+  nome: string | null;
+  tipo: string;
+  tamanho: number;
 }
 
 export interface CadastroRequest {
@@ -46,6 +56,7 @@ export interface Empresa {
   bairro: string;
   telefone: string;
   email: string;
+  fotoId: number | null;
 }
 
 export interface Vaga {
@@ -59,7 +70,7 @@ export interface Vaga {
   dataLimite: string;
   encerrada: boolean;
   criadaEm: string;
-  empresa: { id: number; nome: string; segmento: Segmento; bairro: string };
+  empresa: { id: number; nome: string; segmento: Segmento; bairro: string; fotoId: number | null };
   /** Só vem para a empresa dona da vaga. */
   totalCandidaturas?: number;
 }
@@ -82,6 +93,8 @@ export interface Resumo {
 export interface CandidaturaRequest {
   telefone: string;
   mensagem: string;
+  /** Reaproveita um currículo já enviado em outra candidatura. */
+  curriculoId?: number | null;
 }
 
 /** Candidatura vista pelo candidato. */
@@ -92,6 +105,7 @@ export interface Candidatura {
   mensagem: string | null;
   criadaEm: string;
   vaga: Vaga;
+  curriculo: ArquivoResumo | null;
 }
 
 /** Candidatura vista pela empresa. */
@@ -103,6 +117,8 @@ export interface Candidato {
   mensagem: string | null;
   status: StatusCandidatura;
   criadaEm: string;
+  fotoId: number | null;
+  curriculo: ArquivoResumo | null;
 }
 
 /** Formato de erro devolvido pelo @ControllerAdvice da API. */

@@ -6,11 +6,13 @@ import { lerErroApi } from '../../../core/erro-api';
 import { Candidato, StatusCandidatura, Vaga } from '../../../core/models';
 import { STATUS_CANDIDATURA, formatarTelefone, linkWhatsapp, rotuloStatus } from '../../../core/rotulos';
 import { VagasService } from '../../../core/vagas.service';
+import { AvatarComponent } from '../../../shared/avatar/avatar.component';
+import { CurriculoComponent } from '../../../shared/curriculo/curriculo.component';
 
 /** Quem se candidatou a uma vaga da empresa logada. */
 @Component({
   selector: 'app-candidatos',
-  imports: [RouterLink, DatePipe],
+  imports: [RouterLink, DatePipe, AvatarComponent, CurriculoComponent],
   templateUrl: './candidatos.component.html',
   styleUrl: './candidatos.component.css',
 })

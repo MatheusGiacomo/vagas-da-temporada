@@ -1,6 +1,12 @@
 <div class="container-xl pagina">
   <header class="topo">
-    <div>
+    <div class="identidade">
+      @if (empresa(); as e) {
+        <a routerLink="/perfil" class="logo" [title]="e.fotoId ? 'Trocar logotipo' : 'Adicionar logotipo'">
+          <app-avatar [fotoId]="e.fotoId" [nome]="e.nome" [tamanho]="72" forma="quadrado" />
+        </a>
+      }
+      <div>
       @if (empresa(); as e) {
         <h1>{{ e.nome }}</h1>
         <p class="dados">
@@ -12,11 +18,19 @@
       } @else {
         <h1>Minhas vagas</h1>
       }
+      </div>
     </div>
     <a class="btn btn-primary" routerLink="/empresa/vagas/nova">
       <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Publicar vaga
     </a>
   </header>
+
+  @if (empresa() && !empresa()!.fotoId) {
+    <div class="alerta alerta-info" role="note">
+      <i class="bi bi-image" aria-hidden="true"></i>
+      <span>Vagas com logotipo chamam mais atenção na pesquisa. <a routerLink="/perfil">Adicionar logotipo</a></span>
+    </div>
+  }
 
   @if (mensagem(); as m) {
     <div class="alerta alerta-ok" role="status">

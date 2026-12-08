@@ -51,13 +51,15 @@ public class EmpresaService {
 
     @Transactional(readOnly = true)
     public EmpresaResponse minha(Usuario usuario) {
-        return EmpresaResponse.de(daConta(usuario));
+        return empresaRepository.buscarComUsuario(usuario.getId())
+                .map(EmpresaResponse::de)
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Os dados da empresa não foram encontrados."));
     }
 
     /** A empresa de quem esta logado. Usado pelos outros servicos para saber o dono dos dados. */
     @Transactional(readOnly = true)
     public Empresa daConta(Usuario usuario) {
-        return empresaRepository.findByUsuarioId(usuario.getId())
+        return empresaRepository.buscarComUsuario(usuario.getId())
                 .orElseThrow(() -> new RecursoNaoEncontradoException("Os dados da empresa não foram encontrados."));
     }
 }

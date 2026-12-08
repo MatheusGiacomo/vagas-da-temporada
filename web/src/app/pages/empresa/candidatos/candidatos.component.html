@@ -22,6 +22,7 @@
   @if (candidatos(); as lista) {
     @for (c of lista; track c.id) {
       <article class="candidato">
+        <app-avatar class="foto" [fotoId]="c.fotoId" [nome]="c.nome" [tamanho]="56" />
         <div class="pessoa">
           <h2>{{ c.nome }}</h2>
           <p class="enviado">Candidatou-se em {{ c.criadaEm | date: "dd/MM/yyyy 'às' HH:mm" }}</p>
@@ -31,6 +32,11 @@
             </a>
             <a [href]="'mailto:' + c.email"><i class="bi bi-envelope" aria-hidden="true"></i>{{ c.email }}</a>
           </p>
+          @if (c.curriculo; as arquivo) {
+            <p class="arquivo"><app-curriculo [candidaturaId]="c.id" [arquivo]="arquivo" /></p>
+          } @else {
+            <p class="sem-curriculo">Não enviou currículo.</p>
+          }
           @if (c.mensagem) {
             <blockquote>{{ c.mensagem }}</blockquote>
           }

@@ -66,12 +66,23 @@ export class AuthService {
 
   /** Busca os dados de quem está logado (rota protegida: prova que o token funciona). */
   eu(): Observable<Usuario> {
-    return this.http.get<Usuario>(`${API_URL}/usuarios/me`).pipe(
-      tap((usuario) => {
-        localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuario));
-        this._usuario.set(usuario);
-      }),
-    );
+    return this.http.get<Usuario>(`${API_URL}/usuarios/me`).pipe(tap((usuario) => this.guardarUsuario(usuario)));
+  }
+
+  /** Envia a foto já reduzida no navegador (ver arquivos.ts). */
+  trocarFoto(foto: Blob, nome: string): Observable<Usuario> {
+    const formulario = new FormData();
+    formulario.append('foto', foto, nome);
+    return this.http.put<Usuario>(`${API_URL}/usuarios/me/foto`, formulario).pipe(tap((u) => this.guardarUsuario(u)));
+  }
+
+  removerFoto(): Observable<Usuario> {
+    return this.http.delete<Usuario>(`${API_URL}/usuarios/me/foto`).pipe(tap((u) => this.guardarUsuario(u)));
+  }
+
+  private guardarUsuario(usuario: Usuario): void {
+    localStorage.setItem(CHAVE_USUARIO, JSON.stringify(usuario));
+    this._usuario.set(usuario);
   }
 
   listarUsuarios(): Observable<Usuario[]> {

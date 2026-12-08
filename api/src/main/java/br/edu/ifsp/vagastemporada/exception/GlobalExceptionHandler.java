@@ -10,7 +10,10 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.core.AuthenticationException;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.multipart.MaxUploadSizeExceededException;
+import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -96,6 +99,33 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ErroResponse> perfilIncorreto(PerfilIncorretoException ex) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(ErroResponse.of(403, ex.getMessage()));
+    }
+
+    /** Arquivo recusado (tipo, tamanho, dimensoes): 400 com a mensagem no campo certo. */
+    @ExceptionHandler(ArquivoInvalidoException.class)
+    public ResponseEntity<ErroResponse> arquivoInvalido(ArquivoInvalidoException ex) {
+        return ResponseEntity.badRequest()
+                .body(ErroResponse.of(400, ex.getMessage(), Map.of(ex.getCampo(), ex.getMessage())));
+    }
+
+    /** Passou do limite do servidor (spring.servlet.multipart): 413. */
+    @ExceptionHandler(MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErroResponse> uploadGrandeDemais(MaxUploadSizeExceededException ex) {
+        return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
+                .body(ErroResponse.of(413, "O arquivo é grande demais. O currículo pode ter até 2 MB e a foto até 512 KB."));
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<ErroResponse> parteAusente(MissingServletRequestPartException ex) {
+        String campo = ex.getRequestPartName();
+        return ResponseEntity.badRequest()
+                .body(ErroResponse.of(400, "Envie o campo \"" + campo + "\".", Map.of(campo, "Escolha um arquivo.")));
+    }
+
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ErroResponse> tipoNaoSuportado(HttpMediaTypeNotSupportedException ex) {
+        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+                .body(ErroResponse.of(415, "Formato da requisição não aceito nesta rota."));
     }
 
     /** Parametro com tipo errado, ex.: /api/vagas/abc ou ?segmento=PADARIA. */

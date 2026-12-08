@@ -192,3 +192,47 @@ Authorization: Bearer {{loginCandidato.response.body.token}}
 ### 24. Excluir vaga (204; apaga as candidaturas junto)
 DELETE {{api}}/vagas/{{novaVaga.response.body.id}}
 Authorization: Bearer {{loginEmpresa.response.body.token}}
+
+### 25. Foto de perfil (multipart; JPEG, PNG ou WebP até 512 KB)
+# Troque o caminho por uma imagem sua. A resposta traz o fotoId.
+# @name foto
+PUT {{api}}/usuarios/me/foto
+Authorization: Bearer {{loginEmpresa.response.body.token}}
+Content-Type: multipart/form-data; boundary=limite
+
+--limite
+Content-Disposition: form-data; name="foto"; filename="logo.png"
+Content-Type: image/png
+
+< ./logo.png
+--limite--
+
+### 26. Ver a foto (pública, com cache de 1 ano)
+GET {{api}}/arquivos/fotos/{{foto.response.body.fotoId}}
+
+### 27. Remover a foto
+DELETE {{api}}/usuarios/me/foto
+Authorization: Bearer {{loginEmpresa.response.body.token}}
+
+### 28. Candidatar-se mandando o currículo (multipart: "dados" em JSON + "curriculo" PDF/imagem até 2 MB)
+# Precisa de uma vaga em que o candidato ainda não se candidatou.
+# @name candidaturaComCurriculo
+POST {{api}}/vagas/{{novaVaga.response.body.id}}/candidaturas
+Authorization: Bearer {{loginCandidato.response.body.token}}
+Content-Type: multipart/form-data; boundary=limite
+
+--limite
+Content-Disposition: form-data; name="dados"
+Content-Type: application/json
+
+{"telefone": "(12) 99999-8888", "mensagem": "Segue meu currículo."}
+--limite
+Content-Disposition: form-data; name="curriculo"; filename="curriculo.pdf"
+Content-Type: application/pdf
+
+< ./curriculo.pdf
+--limite--
+
+### 29. Baixar o currículo (o candidato ou a empresa dona da vaga; 404 para os outros)
+GET {{api}}/candidaturas/{{candidaturaComCurriculo.response.body.id}}/curriculo
+Authorization: Bearer {{loginEmpresa.response.body.token}}

@@ -5,7 +5,7 @@ import br.edu.ifsp.vagastemporada.model.StatusCandidatura;
 
 import java.time.LocalDateTime;
 
-/** Candidatura vista pela empresa: com os dados de contato do candidato. */
+/** Candidatura vista pela empresa: contato, foto e curriculo do candidato. */
 public record CandidatoResponse(
         Long id,
         String nome,
@@ -13,9 +13,11 @@ public record CandidatoResponse(
         String telefone,
         String mensagem,
         StatusCandidatura status,
-        LocalDateTime criadaEm
+        LocalDateTime criadaEm,
+        Long fotoId,
+        ArquivoResumo curriculo
 ) {
-    public static CandidatoResponse de(Candidatura c) {
+    public static CandidatoResponse de(Candidatura c, ArquivoResumo curriculo) {
         return new CandidatoResponse(
                 c.getId(),
                 c.getCandidato().getNome(),
@@ -23,6 +25,8 @@ public record CandidatoResponse(
                 c.getTelefone(),
                 c.getMensagem(),
                 c.getStatus(),
-                c.getCriadaEm());
+                c.getCriadaEm(),
+                c.getCandidato().getFotoId(),
+                curriculo);
     }
 }

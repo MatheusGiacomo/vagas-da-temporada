@@ -28,6 +28,10 @@ public class Candidatura {
     @Column(length = 500)
     private String mensagem;
 
+    /** Curriculo enviado (tabela arquivo), opcional. So o id: a lista de candidaturas nao carrega os bytes. */
+    @Column(name = "curriculo_id")
+    private Long curriculoId;
+
     @Enumerated(EnumType.STRING)
     @Column(nullable = false, length = 20)
     private StatusCandidatura status;
@@ -40,6 +44,11 @@ public class Candidatura {
     }
 
     public Candidatura(Vaga vaga, Usuario candidato, String telefone, String mensagem) {
+        this(vaga, candidato, telefone, mensagem, null);
+    }
+
+    public Candidatura(Vaga vaga, Usuario candidato, String telefone, String mensagem, Long curriculoId) {
+        this.curriculoId = curriculoId;
         this.vaga = vaga;
         this.candidato = candidato;
         this.telefone = telefone;
@@ -76,6 +85,10 @@ public class Candidatura {
 
     public String getMensagem() {
         return mensagem;
+    }
+
+    public Long getCurriculoId() {
+        return curriculoId;
     }
 
     public StatusCandidatura getStatus() {

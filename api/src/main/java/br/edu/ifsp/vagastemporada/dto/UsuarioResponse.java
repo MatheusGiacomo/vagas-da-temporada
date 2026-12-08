@@ -11,7 +11,9 @@ public record UsuarioResponse(
         String nome,
         String email,
         Perfil perfil,
-        LocalDateTime criadoEm
+        LocalDateTime criadoEm,
+        /** Id da foto de perfil (GET /api/arquivos/fotos/{fotoId}), ou null. */
+        Long fotoId
 ) {
     public static UsuarioResponse de(Usuario usuario) {
         return new UsuarioResponse(
@@ -19,7 +21,8 @@ public record UsuarioResponse(
                 usuario.getNome(),
                 usuario.getEmail(),
                 usuario.getPerfil(),
-                usuario.getCriadoEm()
+                usuario.getCriadoEm(),
+                usuario.getFotoId()
         );
     }
 }

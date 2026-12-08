@@ -11,7 +11,8 @@
     <div class="grade">
       <article class="conteudo">
         <p class="empresa">
-          <i class="bi bi-shop" aria-hidden="true"></i>{{ v.empresa.nome }}, {{ v.empresa.bairro }}
+          <app-avatar [fotoId]="v.empresa.fotoId" [nome]="v.empresa.nome" [tamanho]="44" forma="quadrado" />
+          <span>{{ v.empresa.nome }}, {{ v.empresa.bairro }}</span>
         </p>
         <h1>{{ v.cargo }}</h1>
         <p class="etiquetas">
@@ -59,7 +60,10 @@
             <div class="enviada" role="status">
               @if (acabouDeEnviar()) {
                 <p class="enviada-titulo"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Candidatura enviada</p>
-                <p>A empresa vai ver seu contato. Acompanhe a resposta em Minhas candidaturas.</p>
+                <p>
+                  A empresa vai ver seu contato{{ c.curriculo ? ' e o seu currículo' : '' }}.
+                  Acompanhe a resposta em Minhas candidaturas.
+                </p>
               } @else {
                 <p class="enviada-titulo"><i class="bi bi-check-circle-fill" aria-hidden="true"></i>Você se candidatou</p>
                 <p>Em {{ c.criadaEm | date: 'dd/MM/yyyy' }}.</p>
@@ -104,13 +108,84 @@
                 }
               </div>
 
-              <button type="submit" class="btn btn-primary w-100" [disabled]="enviando()">
+              <fieldset class="mb-3 curriculo">
+                <legend class="form-label">Currículo <span class="opcional">(opcional)</span></legend>
+
+                @if (curriculoAnterior(); as anterior) {
+                  <div class="opcoes" role="radiogroup" aria-label="Currículo">
+                    <label class="opcao">
+                      <input type="radio" name="opcao-curriculo" [checked]="opcaoCurriculo() === 'anterior'"
+                             (change)="opcaoCurriculo.set('anterior')">
+                      <span>
+                        Usar o mesmo de antes
+                        <small>{{ anterior.tipo === 'application/pdf' ? 'PDF' : 'Imagem' }}, {{ formatarTamanho(anterior.tamanho) }}, enviado para {{ anterior.cargo }}</small>
+                      </span>
+                    </label>
+                    <label class="opcao">
+                      <input type="radio" name="opcao-curriculo" [checked]="opcaoCurriculo() === 'novo'"
+                             (change)="opcaoCurriculo.set('novo')">
+                      <span>Enviar outro arquivo</span>
+                    </label>
+                    <label class="opcao">
+                      <input type="radio" name="opcao-curriculo" [checked]="opcaoCurriculo() === 'nenhum'"
+                             (change)="opcaoCurriculo.set('nenhum')">
+                      <span>Não enviar currículo</span>
+                    </label>
+                  </div>
+                }
+
+                @if (!curriculoAnterior() || opcaoCurriculo() === 'novo') {
+                  @if (curriculoNovo(); as arquivo) {
+                    <div class="arquivo-escolhido">
+                      <i class="bi" [class.bi-file-earmark-pdf]="arquivo.tipo === 'application/pdf'"
+                         [class.bi-file-earmark-image]="arquivo.tipo !== 'application/pdf'" aria-hidden="true"></i>
+                      <span class="arquivo-info">
+                        <strong>{{ arquivo.nome }}</strong>
+                        <small>
+                          {{ formatarTamanho(arquivo.tamanho) }}
+                          @if (arquivo.tamanhoOriginal > arquivo.tamanho) {
+                            (reduzido de {{ formatarTamanho(arquivo.tamanhoOriginal) }})
+                          }
+                        </small>
+                      </span>
+                      <button type="button" class="btn btn-sm btn-link" (click)="tirarCurriculo()"
+                              [disabled]="enviando()" aria-label="Tirar o arquivo escolhido">
+                        <i class="bi bi-x-lg" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  } @else {
+                    <label class="escolher" for="arquivo-curriculo" [class.desativado]="preparandoCurriculo()">
+                      @if (preparandoCurriculo()) {
+                        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>Preparando o arquivo…
+                      } @else {
+                        <i class="bi bi-paperclip" aria-hidden="true"></i>Anexar PDF ou foto do currículo
+                      }
+                    </label>
+                    <input id="arquivo-curriculo" type="file" class="visually-hidden" [accept]="tiposCurriculo"
+                           (change)="escolherCurriculo($event)" [disabled]="preparandoCurriculo() || enviando()">
+                    <div class="form-text">PDF até 2 MB, ou uma foto (é reduzida no seu aparelho antes de enviar).</div>
+                  }
+                }
+
+                @if (erroCurriculo(); as mensagem) {
+                  <div class="invalid-feedback d-block" role="alert">{{ mensagem }}</div>
+                }
+              </fieldset>
+
+              <button type="submit" class="btn btn-primary w-100" [disabled]="enviando() || preparandoCurriculo()">
                 @if (enviando()) {
-                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Enviando…
+                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                  {{ progresso() !== null && progresso()! < 100 ? 'Enviando ' + progresso() + '%' : 'Enviando…' }}
                 } @else {
                   Enviar candidatura
                 }
               </button>
+              @if (progresso(); as p) {
+                <div class="progresso" role="progressbar" [attr.aria-valuenow]="p" aria-valuemin="0" aria-valuemax="100"
+                     aria-label="Envio do currículo">
+                  <span [style.width.%]="p"></span>
+                </div>
+              }
             </form>
           } @else if (auth.logado()) {
             <p class="nota">Só contas de candidato podem se candidatar. Saia e entre com uma conta de candidato.</p>

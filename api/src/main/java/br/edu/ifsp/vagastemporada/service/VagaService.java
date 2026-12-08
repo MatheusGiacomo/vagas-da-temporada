@@ -1,11 +1,13 @@
 package br.edu.ifsp.vagastemporada.service;
 
+import br.edu.ifsp.vagastemporada.dto.ArquivoResumo;
 import br.edu.ifsp.vagastemporada.dto.CandidatoResponse;
 import br.edu.ifsp.vagastemporada.dto.ResumoResponse;
 import br.edu.ifsp.vagastemporada.dto.VagaRequest;
 import br.edu.ifsp.vagastemporada.dto.VagaResponse;
 import br.edu.ifsp.vagastemporada.exception.RecursoNaoEncontradoException;
 import br.edu.ifsp.vagastemporada.exception.VagaEncerradaException;
+import br.edu.ifsp.vagastemporada.model.Candidatura;
 import br.edu.ifsp.vagastemporada.model.Empresa;
 import br.edu.ifsp.vagastemporada.model.Segmento;
 import br.edu.ifsp.vagastemporada.model.Usuario;
@@ -19,6 +21,7 @@ import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 @Service
 public class VagaService {
@@ -26,13 +29,16 @@ public class VagaService {
     private final VagaRepository vagaRepository;
     private final CandidaturaRepository candidaturaRepository;
     private final EmpresaService empresaService;
+    private final ArquivoService arquivoService;
 
     public VagaService(VagaRepository vagaRepository,
                        CandidaturaRepository candidaturaRepository,
-                       EmpresaService empresaService) {
+                       EmpresaService empresaService,
+                       ArquivoService arquivoService) {
         this.vagaRepository = vagaRepository;
         this.candidaturaRepository = candidaturaRepository;
         this.empresaService = empresaService;
+        this.arquivoService = arquivoService;
     }
 
     // ---------- publico ----------
@@ -102,18 +108,27 @@ public class VagaService {
         return VagaResponse.de(vaga);
     }
 
-    /** Exclui a vaga e, pelo ON DELETE CASCADE, as candidaturas dela. */
+    /**
+     * Exclui a vaga e, pelo ON DELETE CASCADE, as candidaturas dela.
+     * Depois apaga os curriculos que so essas candidaturas usavam.
+     */
     @Transactional
     public void excluir(Usuario usuario, Long id) {
         vagaRepository.delete(buscarDaEmpresa(usuario, id));
+        vagaRepository.flush(); // o DELETE precisa chegar ao banco antes da limpeza
+        arquivoService.limparCurriculosSemUso();
     }
 
     /** Quem se candidatou a uma vaga da empresa logada. */
     @Transactional(readOnly = true)
     public List<CandidatoResponse> candidatos(Usuario usuario, Long id) {
         Vaga vaga = buscarDaEmpresa(usuario, id);
-        return candidaturaRepository.listarDaVaga(vaga).stream()
-                .map(CandidatoResponse::de)
+        List<Candidatura> lista = candidaturaRepository.listarDaVaga(vaga);
+        // os curriculos de todos os candidatos numa consulta so (sem os bytes)
+        Map<Long, ArquivoResumo> curriculos = arquivoService.resumos(
+                lista.stream().map(Candidatura::getCurriculoId).filter(Objects::nonNull).toList());
+        return lista.stream()
+                .map(c -> CandidatoResponse.de(c, curriculos.get(c.getCurriculoId())))
                 .toList();
     }
 

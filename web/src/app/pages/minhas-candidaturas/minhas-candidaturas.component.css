@@ -1,7 +1,7 @@
 .item {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 15rem;
-  gap: 1rem 2rem;
+  grid-template-columns: auto minmax(0, 1fr) 15rem;
+  gap: 1rem 1.1rem;
   padding: 1.25rem 1rem 1.25rem 1.1rem;
   border-bottom: 1px solid var(--linha);
   border-left: 4px solid transparent;
@@ -53,7 +53,11 @@ p { margin: 0; }
   font-size: 0.88rem;
 }
 
+.arquivo { margin-top: 0.5rem; }
+
+.lembrete a { font-weight: 600; }
+
 @media (max-width: 767.98px) {
-  .item { grid-template-columns: 1fr; }
-  .item-lado { align-items: flex-start; text-align: left; }
+  .item { grid-template-columns: auto minmax(0, 1fr); }
+  .item-lado { grid-column: 2; align-items: flex-start; text-align: left; }
 }

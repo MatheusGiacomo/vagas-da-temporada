@@ -19,7 +19,15 @@ Projeto Final de **Desenvolvimento Web 2 (CJOWEB2)** do IFSP, Campus Campos do J
 
 **Regra de negócio com exceção customizada:** quando a data limite de uma vaga passa, ela fica encerrada: sai da pesquisa, não pode mais ser editada e não recebe candidaturas. Uma tentativa de edição ou de candidatura lança `VagaEncerradaException`, que o `@ControllerAdvice` trata com status 422 e mensagem em português.
 
-**Tópico de pesquisa:** upload de arquivo, para enviar o logotipo da empresa e exibi-lo na listagem de vagas.
+**Tópico de pesquisa:** upload de arquivos. Candidatos e empresas colocam foto de perfil (a logo da empresa aparece na listagem de vagas), e o candidato pode mandar o currículo em PDF ou imagem ao se candidatar.
+
+Como o upload ficou leve:
+
+- **No navegador** (`web/src/app/core/arquivos.ts`), a imagem é redimensionada num `<canvas>` e recomprimida em WebP (JPEG se o navegador não gerar WebP) antes de subir. Uma foto de celular de 4 MB vira um avatar de 256×256 com uns 10 KB. Currículo em imagem fica com no máximo 2000 px no lado maior, legível e bem menor. O PDF vai como está.
+- **No servidor** (`ArquivoService`), nada do navegador é aceito sem conferir: o tipo é descoberto pelos primeiros bytes do arquivo (JPEG, PNG, WebP ou PDF; SVG é recusado), as dimensões da imagem são lidas só pelo cabeçalho, sem decodificar a imagem inteira, e o PDF precisa terminar com `%%EOF`. Limites: foto até 512 KB, currículo até 2 MB.
+- Os arquivos ficam na tabela `arquivo` (MEDIUMBLOB), separados de `usuario` e `candidatura`, que guardam só o id, então listar vagas nunca carrega bytes. Um arquivo igual a outro do mesmo dono (mesmo SHA-256) não é gravado de novo: quem se candidata a três vagas com o mesmo currículo guarda um arquivo só, e pode reaproveitar o currículo anterior sem reenviar.
+- A foto é pública e tem endereço que nunca muda de conteúdo (trocar a foto gera outro id), então vai com `Cache-Control: immutable` de 1 ano e ETag; o navegador baixa uma vez só.
+- O currículo é privado: só o candidato e a empresa dona da vaga baixam (`private, no-store`); para os outros a resposta é 404. Currículos que ficaram sem candidatura (desistência, vaga excluída) são apagados na hora, e uma tarefa de hora em hora limpa o que sobrar.
 
 ---
 
@@ -36,7 +44,7 @@ Projeto Final de **Desenvolvimento Web 2 (CJOWEB2)** do IFSP, Campus Campos do J
 | `@PreAuthorize` por perfil (ADMIN, EMPRESA, CANDIDATO) | `UsuarioController`, `VagaController`, `EmpresaController`, `CandidaturaController` |
 | Dono dos dados vindo do token | `@AuthenticationPrincipal` nos controllers; `VagaService.buscarDaEmpresa` confere se a vaga é da empresa logada |
 | Camada de serviço e `@ControllerAdvice` com erros em JSON | `service/`, `exception/GlobalExceptionHandler` |
-| MySQL + migrações Flyway | `resources/db/migration/V1__...sql` (usuário) e `V2__...sql` (empresa, vaga, candidatura) |
+| MySQL + migrações Flyway | `resources/db/migration/V1__...sql` (usuário) e `V2__...sql` (empresa, vaga, candidatura) e `V3__...sql` (arquivo) |
 | Exceção de regra de negócio (422) | `exception/VagaEncerradaException`, `VagaService.atualizar`, `CandidaturaService.candidatar` |
 | CORS liberado para o Angular (`localhost:4200`) | `SecurityConfig.corsConfigurationSource()` |
 
@@ -48,6 +56,9 @@ Projeto Final de **Desenvolvimento Web 2 (CJOWEB2)** do IFSP, Campus Campos do J
 | POST | `/api/auth/cadastro/empresa` | pública | 201 + empresa, 400 (CNPJ/telefone inválidos), 409 (e-mail ou CNPJ repetido) |
 | POST | `/api/auth/login` | pública | 200 + token, 401 (e-mail ou senha incorretos), 403 (entrou pela opção errada: candidato x empresa) |
 | GET | `/api/usuarios/me` | logado | 200 + dados do usuário do token, 401 sem token |
+| PUT | `/api/usuarios/me/foto` | logado | 200 + usuário com `fotoId` (multipart, parte `foto`), 400 tipo/tamanho inválido, 413 grande demais |
+| DELETE | `/api/usuarios/me/foto` | logado | 200, remove a foto |
+| GET | `/api/arquivos/fotos/{id}` | público | 200 + imagem com cache de 1 ano, 304 com `If-None-Match`, 404 |
 | GET | `/api/usuarios` | só ADMIN | 200 + lista, 403 para os outros perfis |
 | GET | `/api/vagas?cargo=&segmento=` | pública | 200 + vagas abertas (filtros opcionais), 400 (segmento inválido) |
 | GET | `/api/vagas/resumo` | pública | 200 + total de vagas abertas, postos e empresas |
@@ -56,7 +67,8 @@ Projeto Final de **Desenvolvimento Web 2 (CJOWEB2)** do IFSP, Campus Campos do J
 | PUT | `/api/vagas/{id}` | EMPRESA dona | 200, 400, 404 (não existe ou é de outra empresa), **422 (vaga encerrada)** |
 | DELETE | `/api/vagas/{id}` | EMPRESA dona | 204 (apaga as candidaturas junto), 404 |
 | GET | `/api/vagas/{id}/candidaturas` | EMPRESA dona | 200 + candidatos com contato, 404 |
-| POST | `/api/vagas/{id}/candidaturas` | CANDIDATO | 201, 400, 404, 409 (já se candidatou), **422 (vaga encerrada)** |
+| POST | `/api/vagas/{id}/candidaturas` | CANDIDATO | 201, 400, 404, 409 (já se candidatou), **422 (vaga encerrada)**. JSON, ou multipart com as partes `dados` (JSON) e `curriculo` (PDF/imagem); `curriculoId` no JSON reaproveita um currículo já enviado |
+| GET | `/api/candidaturas/{id}/curriculo` | CANDIDATO dono ou EMPRESA dona da vaga | 200 + arquivo, 404 para os outros |
 | GET | `/api/empresas/minha` | EMPRESA | 200 + dados da empresa |
 | GET | `/api/empresas/minha/vagas` | EMPRESA | 200 + vagas abertas e encerradas, com o total de candidaturas |
 | GET | `/api/candidaturas/minhas` | CANDIDATO | 200 + candidaturas com a vaga |
@@ -73,8 +85,9 @@ O arquivo `api/requisicoes.http` tem todas essas requisições prontas para test
 - **Vagas** (pública): pesquisa com os filtros na URL (`/vagas?cargo=garçom&segmento=GASTRONOMIA`), e o detalhe de cada vaga com o botão de candidatura.
 - **Cadastro** de candidato e de empresa (CNPJ conferido também no navegador), com as mensagens da API embaixo do campo certo.
 - **Login** com duas opções, "Procuro vaga" e "Sou empresa". Guarda o token no `localStorage` e leva cada perfil para a sua página.
-- **Candidato**: candidata-se pela página da vaga (telefone e mensagem) e acompanha a situação em **Minhas candidaturas**, onde também pode desistir.
-- **Empresa**: em **Minhas vagas** vê as vagas abertas e encerradas e quantas pessoas se candidataram; publica, edita e exclui vagas; abre a lista de candidatos (com link para WhatsApp e e-mail) e aprova ou recusa cada um.
+- **Perfil** (`/perfil`): qualquer pessoa logada escolhe a foto (a empresa, a logo), vê a prévia e quanto o arquivo diminuiu antes de salvar, e pode remover.
+- **Candidato**: candidata-se pela página da vaga (telefone, mensagem e currículo opcional em PDF ou imagem, com barra de progresso; quem já mandou um currículo pode reaproveitá-lo) e acompanha a situação em **Minhas candidaturas**, onde também pode desistir.
+- **Empresa**: em **Minhas vagas** vê as vagas abertas e encerradas e quantas pessoas se candidataram; publica, edita e exclui vagas; abre a lista de candidatos (com foto, currículo para abrir ou baixar e link para WhatsApp e e-mail) e aprova ou recusa cada um.
 - **Admin**: lista de usuários.
 - **Interceptor** (`core/auth.interceptor.ts`): envia o token em toda requisição e, se receber 401, desloga e volta para o login.
 - **Guardas de rota** (`core/auth.guard.ts`): `perfilGuard` deixa cada área só para o perfil certo (ex.: `/empresa` só para EMPRESA), e `/login` e `/cadastro` mandam quem já está logado para a sua página.
@@ -178,5 +191,4 @@ As vagas de exemplo são criadas com datas limite contadas a partir do dia em qu
 
 ## Próximos passos
 
-1. Upload do logotipo da empresa (tópico de pesquisa), exibido na listagem de vagas.
-2. Tela para a empresa editar os próprios dados.
+1. Tela para a empresa editar os próprios dados.

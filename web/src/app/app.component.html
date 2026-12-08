@@ -50,15 +50,16 @@
               <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>Publicar vaga
             </a>
           }
-          <span class="usuario">
-            <i class="bi" [class.bi-shop]="auth.ehEmpresa()" [class.bi-person-circle]="!auth.ehEmpresa()" aria-hidden="true"></i>
+          <a class="usuario" routerLink="/perfil" routerLinkActive="ativo" (click)="fecharMenu()" title="Meu perfil">
+            <app-avatar [fotoId]="auth.usuario()?.fotoId" [nome]="auth.usuario()?.nome ?? ''" [tamanho]="30"
+                        [forma]="auth.ehEmpresa() ? 'quadrado' : 'circulo'" />
             {{ auth.usuario()?.nome }}
             @if (auth.ehAdmin()) {
               <span class="selo-perfil">admin</span>
             } @else if (auth.ehEmpresa()) {
               <span class="selo-perfil">empresa</span>
             }
-          </span>
+          </a>
           <button type="button" class="btn btn-sm btn-outline-light sair" (click)="sair()">
             <i class="bi bi-box-arrow-right me-1" aria-hidden="true"></i>Sair
           </button>

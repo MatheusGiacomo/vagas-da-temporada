@@ -16,7 +16,7 @@ public interface CandidaturaRepository extends JpaRepository<Candidatura, Long> 
 
     /** Candidaturas de um candidato, com a vaga e a empresa (para a tela "Minhas candidaturas"). */
     @Query("""
-            SELECT c FROM Candidatura c JOIN FETCH c.vaga v JOIN FETCH v.empresa
+            SELECT c FROM Candidatura c JOIN FETCH c.vaga v JOIN FETCH v.empresa e JOIN FETCH e.usuario
             WHERE c.candidato.id = :candidatoId
             ORDER BY c.criadaEm DESC, c.id DESC""")
     List<Candidatura> listarDoCandidato(@Param("candidatoId") Long candidatoId);
@@ -29,7 +29,8 @@ public interface CandidaturaRepository extends JpaRepository<Candidatura, Long> 
     List<Candidatura> listarDaVaga(@Param("vaga") Vaga vaga);
 
     @Query("""
-            SELECT c FROM Candidatura c JOIN FETCH c.vaga v JOIN FETCH v.empresa JOIN FETCH c.candidato
+            SELECT c FROM Candidatura c JOIN FETCH c.vaga v JOIN FETCH v.empresa e JOIN FETCH e.usuario
+            JOIN FETCH c.candidato
             WHERE c.id = :id""")
     Optional<Candidatura> buscarCompleta(@Param("id") Long id);
 

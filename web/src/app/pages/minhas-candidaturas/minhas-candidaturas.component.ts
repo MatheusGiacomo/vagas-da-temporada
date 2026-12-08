@@ -6,10 +6,12 @@ import { CandidaturasService } from '../../core/candidaturas.service';
 import { lerErroApi } from '../../core/erro-api';
 import { Candidatura } from '../../core/models';
 import { formatarTelefone, periodoSalario, rotuloStatus, textoPrazo } from '../../core/rotulos';
+import { AvatarComponent } from '../../shared/avatar/avatar.component';
+import { CurriculoComponent } from '../../shared/curriculo/curriculo.component';
 
 @Component({
   selector: 'app-minhas-candidaturas',
-  imports: [RouterLink, DatePipe, CurrencyPipe],
+  imports: [RouterLink, DatePipe, CurrencyPipe, AvatarComponent, CurriculoComponent],
   templateUrl: './minhas-candidaturas.component.html',
   styleUrl: './minhas-candidaturas.component.css',
 })

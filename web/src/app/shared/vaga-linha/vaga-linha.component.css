@@ -2,8 +2,8 @@
 
 .linha {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 0.5rem 2rem;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 0.5rem 1.1rem;
   align-items: start;
   padding: 1.25rem 1.25rem 1.25rem 1.1rem;
   border-left: 4px solid transparent;
@@ -70,7 +70,9 @@ p { margin: 0; }
   font-weight: 600;
 }
 
-.valores { text-align: right; }
+.logo { margin-top: 0.15rem; }
+
+.valores { text-align: right; padding-left: 1rem; }
 
 .salario {
   font-family: var(--fonte-titulo);
@@ -93,6 +95,6 @@ p { margin: 0; }
 }
 
 @media (max-width: 575.98px) {
-  .linha { grid-template-columns: 1fr; }
-  .valores { text-align: left; }
+  .linha { grid-template-columns: auto minmax(0, 1fr); }
+  .valores { grid-column: 2; text-align: left; padding-left: 0; }
 }

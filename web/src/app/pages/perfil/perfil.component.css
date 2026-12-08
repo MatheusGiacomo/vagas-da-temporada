@@ -1,0 +1,81 @@
+.cartao {
+  background: #fff;
+  border: 1px solid var(--linha);
+  border-radius: 0.6rem;
+  padding: clamp(1.25rem, 3vw, 1.75rem);
+  margin-bottom: 1.5rem;
+  max-width: 46rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 1.1rem;
+}
+
+.foto-area {
+  display: flex;
+  align-items: center;
+  gap: 1.75rem;
+  flex-wrap: wrap;
+}
+
+.previa {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 0 3px var(--hortensia-clara);
+}
+
+.previa.quadrado { border-radius: 22%; }
+
+.foto-acoes {
+  flex: 1;
+  min-width: 15rem;
+}
+
+.botoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.btn.disabled { pointer-events: none; opacity: 0.65; }
+
+/* o input fica escondido, mas o foco do teclado aparece no botão */
+input[type='file']:focus-visible + .btn,
+.botoes:has(input[type='file']:focus-visible) label {
+  outline: 3px solid var(--hortensia);
+  outline-offset: 2px;
+}
+
+.reducao {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-weight: 600;
+  color: var(--pinheiro);
+  margin-bottom: 0.25rem;
+}
+
+.dica {
+  color: var(--tinta-suave);
+  font-size: 0.92rem;
+  margin: 0.6rem 0 0;
+}
+
+.reducao + .dica { margin: 0 0 0.9rem; }
+
+.dados { margin: 0 0 1.25rem; }
+
+.dados div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--linha);
+}
+
+.dados dt { font-weight: 500; color: var(--tinta-suave); }
+.dados dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }

@@ -12,6 +12,12 @@ public record CandidaturaRequest(
         String telefone,
 
         @Size(max = 500, message = "A mensagem deve ter no máximo 500 caracteres.")
-        String mensagem
+        String mensagem,
+
+        /**
+         * Reaproveita um curriculo que o candidato ja enviou em outra candidatura
+         * (sem mandar o arquivo de novo). Ignorado se vier um arquivo novo.
+         */
+        Long curriculoId
 ) {
 }

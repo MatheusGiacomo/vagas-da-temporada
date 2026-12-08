@@ -8,6 +8,13 @@
     </p>
   </header>
 
+  @if (!auth.usuario()?.fotoId) {
+    <div class="alerta alerta-info lembrete" role="note">
+      <i class="bi bi-person-bounding-box" aria-hidden="true"></i>
+      <span>As empresas veem a sua foto na lista de candidatos. <a routerLink="/perfil">Adicionar foto</a></span>
+    </div>
+  }
+
   @if (mensagem(); as m) {
     <div class="alerta alerta-ok" role="status">
       <i class="bi bi-check-circle" aria-hidden="true"></i><span>{{ m }}</span>
@@ -27,6 +34,7 @@
 
     @for (c of lista; track c.id) {
       <article class="item" [class]="'item status-' + c.status">
+        <app-avatar class="logo" [fotoId]="c.vaga.empresa.fotoId" [nome]="c.vaga.empresa.nome" [tamanho]="44" forma="quadrado" />
         <div class="item-info">
           <h3><a [routerLink]="['/vagas', c.vaga.id]">{{ c.vaga.cargo }}</a></h3>
           <p class="empresa">{{ c.vaga.empresa.nome }}, {{ c.vaga.empresa.bairro }}</p>
@@ -35,6 +43,9 @@
             <span>Enviada em {{ c.criadaEm | date: 'dd/MM/yyyy' }}</span>
             <span>Contato: {{ formatarTelefone(c.telefone) }}</span>
           </p>
+          @if (c.curriculo; as arquivo) {
+            <p class="arquivo"><app-curriculo [candidaturaId]="c.id" [arquivo]="arquivo" /></p>
+          }
         </div>
         <div class="item-lado">
           <span class="selo" [class]="'selo selo-' + c.status">{{ rotuloStatus(c.status) }}</span>

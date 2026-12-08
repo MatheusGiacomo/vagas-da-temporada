@@ -11,7 +11,8 @@ public record EmpresaResponse(
         Segmento segmento,
         String bairro,
         String telefone,
-        String email
+        String email,
+        Long fotoId
 ) {
     public static EmpresaResponse de(Empresa empresa) {
         return new EmpresaResponse(
@@ -21,7 +22,8 @@ public record EmpresaResponse(
                 empresa.getSegmento(),
                 empresa.getBairro(),
                 empresa.getTelefone(),
-                empresa.getUsuario().getEmail()
+                empresa.getUsuario().getEmail(),
+                empresa.getUsuario().getFotoId()
         );
     }
 }

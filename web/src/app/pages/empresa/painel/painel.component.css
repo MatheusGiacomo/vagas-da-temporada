@@ -7,6 +7,14 @@
   margin-bottom: 2rem;
 }
 
+.identidade {
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.logo { border-radius: 22%; }
+
 .topo h1 {
   font-weight: 800;
   font-size: clamp(2rem, 4vw, 2.75rem);

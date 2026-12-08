@@ -1,0 +1,93 @@
+<div class="container-xl pagina pagina-estreita">
+  <header class="cabecalho-pagina">
+    <h1>Meu perfil</h1>
+    <p>
+      @if (auth.ehEmpresa()) {
+        O logotipo aparece ao lado das suas vagas na pesquisa e na página de cada vaga.
+      } @else {
+        A foto aparece para as empresas na lista de candidatos das vagas em que você se candidatar.
+      }
+    </p>
+  </header>
+
+  @if (auth.usuario(); as u) {
+    <section class="cartao" aria-labelledby="titulo-foto">
+      <h2 id="titulo-foto">{{ auth.ehEmpresa() ? 'Logotipo' : 'Foto de perfil' }}</h2>
+
+      @if (mensagem(); as m) {
+        <div class="alerta alerta-ok" role="status">
+          <i class="bi bi-check-circle" aria-hidden="true"></i><span>{{ m }}</span>
+        </div>
+      }
+      @if (erro(); as m) {
+        <div class="alerta alerta-erro" role="alert">
+          <i class="bi bi-exclamation-circle" aria-hidden="true"></i><span>{{ m }}</span>
+        </div>
+      }
+
+      <div class="foto-area">
+        @if (previa(); as url) {
+          <img class="previa" [class.quadrado]="auth.ehEmpresa()" [src]="url" width="120" height="120"
+               [alt]="'Prévia ' + (auth.ehEmpresa() ? 'do logotipo' : 'da foto')">
+        } @else {
+          <app-avatar [fotoId]="u.fotoId" [nome]="u.nome" [tamanho]="120"
+                      [forma]="auth.ehEmpresa() ? 'quadrado' : 'circulo'" />
+        }
+
+        <div class="foto-acoes">
+          @if (escolhida(); as f) {
+            <p class="reducao">
+              <i class="bi bi-arrow-down-circle" aria-hidden="true"></i>
+              @if (f.tamanhoOriginal > f.tamanho) {
+                Reduzida de {{ formatarTamanho(f.tamanhoOriginal) }} para {{ formatarTamanho(f.tamanho) }}.
+              } @else {
+                {{ formatarTamanho(f.tamanho) }}.
+              }
+            </p>
+            <p class="dica">Confira a prévia. {{ auth.ehEmpresa() ? 'O logotipo inteiro foi encaixado no quadrado.' : 'O centro da foto foi recortado em quadrado.' }}</p>
+            <div class="botoes">
+              <button type="button" class="btn btn-primary" (click)="salvar()" [disabled]="enviando()">
+                @if (enviando()) {
+                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Salvando…
+                } @else {
+                  Salvar {{ palavra() }}
+                }
+              </button>
+              <button type="button" class="btn btn-outline-primary" (click)="cancelar()" [disabled]="enviando()">Cancelar</button>
+            </div>
+          } @else {
+            <div class="botoes">
+              <label class="btn btn-primary" [class.disabled]="preparando() || enviando()" for="arquivo-foto">
+                @if (preparando()) {
+                  <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>Preparando…
+                } @else {
+                  <i class="bi bi-image me-1" aria-hidden="true"></i>{{ u.fotoId ? 'Trocar' : 'Escolher' }} {{ palavra() }}
+                }
+              </label>
+              <input id="arquivo-foto" type="file" class="visually-hidden" [accept]="tipos"
+                     (change)="escolher($event)" [disabled]="preparando() || enviando()">
+              @if (u.fotoId) {
+                <button type="button" class="btn btn-outline-danger" (click)="remover()" [disabled]="enviando()">Remover</button>
+              }
+            </div>
+            <p class="dica">JPG, PNG ou WebP. A imagem é reduzida no seu aparelho antes de enviar, então fotos grandes do celular servem.</p>
+          }
+        </div>
+      </div>
+    </section>
+
+    <section class="cartao" aria-labelledby="titulo-conta">
+      <h2 id="titulo-conta">Conta</h2>
+      <dl class="dados">
+        <div><dt>Nome</dt><dd>{{ u.nome }}</dd></div>
+        <div><dt>E-mail</dt><dd>{{ u.email }}</dd></div>
+        <div><dt>Tipo de conta</dt><dd>{{ rotuloPerfil() }}</dd></div>
+      </dl>
+      @if (auth.ehEmpresa()) {
+        <a class="btn btn-outline-primary" routerLink="/empresa">Ir para minhas vagas</a>
+      } @else if (auth.ehCandidato()) {
+        <a class="btn btn-outline-primary" routerLink="/minhas-candidaturas">Ir para minhas candidaturas</a>
+      }
+    </section>
+  }
+</div>

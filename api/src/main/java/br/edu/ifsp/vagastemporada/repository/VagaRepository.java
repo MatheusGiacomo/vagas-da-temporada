@@ -18,7 +18,7 @@ public interface VagaRepository extends JpaRepository<Vaga, Long> {
      * da empresa (filtros nulos sao ignorados). O JOIN FETCH traz a empresa na mesma consulta.
      */
     @Query("""
-            SELECT v FROM Vaga v JOIN FETCH v.empresa e
+            SELECT v FROM Vaga v JOIN FETCH v.empresa e JOIN FETCH e.usuario
             WHERE v.dataLimite >= :hoje
               AND (:cargo IS NULL OR LOWER(v.cargo) LIKE LOWER(CONCAT('%', :cargo, '%')))
               AND (:segmento IS NULL OR e.segmento = :segmento)
@@ -27,7 +27,7 @@ public interface VagaRepository extends JpaRepository<Vaga, Long> {
                                 @Param("cargo") String cargo,
                                 @Param("segmento") Segmento segmento);
 
-    @Query("SELECT v FROM Vaga v JOIN FETCH v.empresa WHERE v.id = :id")
+    @Query("SELECT v FROM Vaga v JOIN FETCH v.empresa e JOIN FETCH e.usuario WHERE v.id = :id")
     Optional<Vaga> buscarComEmpresa(@Param("id") Long id);
 
     List<Vaga> findByEmpresaOrderByCriadaEmDescIdDesc(Empresa empresa);

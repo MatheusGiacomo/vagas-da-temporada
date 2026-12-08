@@ -8,7 +8,7 @@
 .empresa {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.7rem;
   color: var(--tinta-suave);
   font-weight: 600;
   margin-bottom: 0.4rem;
@@ -155,6 +155,102 @@ h2 {
   align-items: center;
   gap: 0.5rem;
   margin: 0.6rem 0 0 !important;
+}
+
+/* ---------- currículo ---------- */
+.curriculo legend { float: none; font-size: 0.95rem; }
+
+.opcoes {
+  display: grid;
+  gap: 0.4rem;
+  margin-bottom: 0.6rem;
+}
+
+.opcao {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.55rem;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--linha);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.opcao:has(input:checked) {
+  border-color: var(--pinheiro);
+  background: #f3f8f5;
+}
+
+.opcao input { margin-top: 0.3rem; accent-color: var(--pinheiro); }
+
+.opcao small {
+  display: block;
+  color: var(--tinta-suave);
+}
+
+.escolher {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.8rem;
+  border: 2px dashed #b9cdc1;
+  border-radius: 0.5rem;
+  color: var(--pinheiro);
+  font-weight: 600;
+  cursor: pointer;
+  text-align: center;
+}
+
+.escolher:hover { border-color: var(--musgo); background: #f3f8f5; }
+.escolher.desativado { pointer-events: none; color: var(--tinta-suave); }
+
+.curriculo:has(input[type='file']:focus-visible) .escolher {
+  outline: 3px solid var(--hortensia);
+  outline-offset: 2px;
+}
+
+.arquivo-escolhido {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.6rem 0.4rem 0.6rem 0.75rem;
+  border: 1px solid var(--linha);
+  border-radius: 0.5rem;
+  background: var(--neve);
+}
+
+.arquivo-escolhido > .bi { font-size: 1.5rem; color: var(--pinhao); }
+
+.arquivo-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.arquivo-info strong {
+  display: block;
+  font-size: 0.92rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.arquivo-info small { color: var(--tinta-suave); }
+
+.progresso {
+  height: 4px;
+  margin-top: 0.5rem;
+  border-radius: 999px;
+  background: var(--neblina);
+  overflow: hidden;
+}
+
+.progresso span {
+  display: block;
+  height: 100%;
+  background: var(--hortensia);
+  transition: width 0.2s;
 }
 
 @media (max-width: 991.98px) {

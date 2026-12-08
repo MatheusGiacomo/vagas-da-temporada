@@ -1,4 +1,5 @@
 <a class="linha" [routerLink]="['/vagas', vaga().id]">
+  <app-avatar class="logo" [fotoId]="vaga().empresa.fotoId" [nome]="vaga().empresa.nome" [tamanho]="48" forma="quadrado" />
   <div class="principal">
     <h3 class="cargo">{{ vaga().cargo }}</h3>
     <p class="empresa">{{ vaga().empresa.nome }}, {{ vaga().empresa.bairro }}</p>

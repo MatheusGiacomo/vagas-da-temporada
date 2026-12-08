@@ -48,6 +48,8 @@ public class SecurityConfig {
                         // pesquisa, resumo e detalhe de vaga sao publicos ("*" e um segmento so:
                         // /api/vagas/1/candidaturas continua exigindo login)
                         .requestMatchers(HttpMethod.GET, "/api/vagas", "/api/vagas/*").permitAll()
+                        // fotos de perfil e logotipos sao publicos (curriculos nao: ficam em /api/candidaturas)
+                        .requestMatchers(HttpMethod.GET, "/api/arquivos/fotos/*").permitAll()
                         .requestMatchers("/error").permitAll()
                         .anyRequest().authenticated()
                 )
@@ -88,7 +90,7 @@ public class SecurityConfig {
         cors.setAllowedOrigins(List.of(origem));
         cors.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         cors.setAllowedHeaders(List.of("Authorization", "Content-Type"));
-        cors.setExposedHeaders(List.of("Location"));
+        cors.setExposedHeaders(List.of("Location", "Content-Disposition"));
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", cors);

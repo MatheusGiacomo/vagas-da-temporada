@@ -5,11 +5,12 @@ import { lerErroApi } from '../../../core/erro-api';
 import { Empresa, Vaga } from '../../../core/models';
 import { formatarCnpj, formatarTelefone, rotuloContrato, rotuloSegmento, textoPrazo } from '../../../core/rotulos';
 import { VagasService } from '../../../core/vagas.service';
+import { AvatarComponent } from '../../../shared/avatar/avatar.component';
 
 /** Painel da empresa: dados da empresa e todas as vagas dela, abertas e encerradas. */
 @Component({
   selector: 'app-painel-empresa',
-  imports: [RouterLink, DatePipe, NgTemplateOutlet],
+  imports: [RouterLink, DatePipe, NgTemplateOutlet, AvatarComponent],
   templateUrl: './painel.component.html',
   styleUrl: './painel.component.css',
 })

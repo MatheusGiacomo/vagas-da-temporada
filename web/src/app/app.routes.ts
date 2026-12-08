@@ -1,6 +1,6 @@
 import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
-import { perfilGuard, visitanteGuard } from './core/auth.guard';
+import { authGuard, perfilGuard, visitanteGuard } from './core/auth.guard';
 import { AuthService } from './core/auth.service';
 
 const SUFIXO = ' · Vagas da Temporada';
@@ -49,6 +49,14 @@ export const routes: Routes = [
   {
     path: 'inicio',
     redirectTo: () => inject(AuthService).rotaInicial(),
+  },
+
+  // ---------- qualquer pessoa logada ----------
+  {
+    path: 'perfil',
+    title: 'Meu perfil' + SUFIXO,
+    canActivate: [authGuard],
+    loadComponent: () => import('./pages/perfil/perfil.component').then((m) => m.PerfilComponent),
   },
 
   // ---------- candidato ----------
